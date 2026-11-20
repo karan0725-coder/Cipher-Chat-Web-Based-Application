@@ -222,7 +222,11 @@
     <div class="dashboard-layout">
 
       <aside class="dashboard-sidebar" id="dashboardSidebar">
-        <div class="dash-brand"><span class="brand-mark">💬</span><b>Cipher<span>Chat</span></b></div>
+	      <div class="dash-brand">
+    <button class="sidebar-open-btn" id="sidebarOpenBtn" type="button">☰</button>
+    <span class="brand-mark">💬</span>
+    <b>Cipher<span>Chat</span></b>
+</div>
         <nav>
           <button class="dash-nav active" data-dash="chats">▣ <span>Chats</span></button>
           <button class="dash-nav" data-dash="contacts">♙ <span>Contacts</span></button>
@@ -271,40 +275,108 @@
 
         <div class="dashboard-content">
           <section class="conversation-panel">
-            <div class="search-box">⌕ <input id="chatSearch" placeholder="Search conversations..."></div>
+		  <div class="search-box">
+    <input id="chatSearch" type="search" placeholder="Search conversations...">
+</div>
             <div id="dashConversationList" class="dash-conversation-list">
+		    
             </div>
           </section>
 
-          <section class="dashboard-chat">
-            <div class="dashboard-chat-head">
-              <button class="icon-btn mobile-back" type="button">←</button>
-              <div class="avatar green">💬</div>
-              <div class="chat-person"><b id="activePerson">Select a user</b><small>● Select a conversation</small></div>
-	      <div class="chat-head-actions"><button type="button">☎</button><button type="button">▣</button><button type="button">⋮</button></div>
+	  <section class="dashboard-chat">
+
+    <!-- Welcome Screen -->
+    <div id="chatWelcome" class="chat-welcome">
+
+        <div class="welcome-icon">💬</div>
+
+        <h1>Welcome to CipherChat</h1>
+
+        <p class="welcome-subtitle">
+            Your conversations deserve privacy.
+        </p>
+
+        <div class="welcome-features">
+
+            <div class="welcome-feature">
+                <span>🔒</span>
+                <div>
+                    <h3>End-to-End Encryption</h3>
+                    <p>Your messages are protected during conversations.</p>
+                </div>
             </div>
 
-            <div class="encrypted-banner">🔒 Messages are end-to-end encrypted</div>
-<div class="dashboard-messages" id="messageArea"></div>
-            <form class="dashboard-composer" id="messageForm">
-              <button type="button" class="composer-icon">☺</button>
-              <input id="messageInput" autocomplete="off" placeholder="Type a message..." required>
-              <button type="button" class="composer-icon">📎</button>
-              <button class="send-btn" type="submit">➤</button>
-            </form>
-          </section>
+            <div class="welcome-feature">
+                <span>🛡️</span>
+                <div>
+                    <h3>Privacy First</h3>
+                    <p>Chat with privacy and keep your conversations personal.</p>
+                </div>
+            </div>
+
+            <div class="welcome-feature">
+                <span>💬</span>
+                <div>
+                    <h3>Start a Conversation</h3>
+                    <p>Create or join a chat using your shared password.</p>
+                </div>
+            </div>
+
         </div>
-      </section>
+
+        <p class="welcome-footer">
+            Select a chat or tap <b>＋ New Chat</b> to get started.
+        </p>
+
     </div>
 
-    <nav class="bottom-nav">
-      <button class="active">▣<small>Chats</small></button>
-      <button>♙<small>Contacts</small></button>
-      <button class="bottom-new-chat">＋<small>New Chat</small></button>
-      <button data-app-page="notifications"> 🔔<small>Alerts</small></button>
-      <button class="dashboard-home">◎<small>Home</small></button>
-      
-    </nav>
+
+    <!-- Actual Chat -->
+    <div id="conversationContent" class="hidden">
+
+        <div class="dashboard-chat-head">
+            <button class="icon-btn mobile-back" type="button">←</button>
+
+            <div class="avatar green">💬</div>
+
+            <div class="chat-person">
+                <b id="activePerson"></b>
+                <small>● Secure conversation</small>
+            </div>
+
+            <div class="chat-head-actions">
+                <button type="button">☎</button>
+                <button type="button">▣</button>
+                <button type="button">⋮</button>
+            </div>
+        </div>
+
+        <div class="encrypted-banner">
+            🔒 Messages are end-to-end encrypted
+        </div>
+
+        <div class="dashboard-messages" id="messageArea"></div>
+
+        <form class="dashboard-composer" id="messageForm">
+            <button type="button" class="composer-icon">☺</button>
+
+            <input
+                id="messageInput"
+                autocomplete="off"
+                placeholder="Type a message..."
+                required
+            >
+
+            <button type="button" class="composer-icon">📎</button>
+
+            <button class="send-btn" type="submit">➤</button>
+        </form>
+
+    </div>
+
+</section>
+
+    
   </main>
 
 
@@ -347,13 +419,7 @@
 
 </div>
     </div>
-    <nav class="bottom-nav app-bottom-nav">
-      <button data-app-page="dashboard">▣<small>Chats</small></button>
-      <button class="active" data-app-page="contacts">♙<small>Contacts</small></button>
-      <button class="bottom-new-chat">＋<small>New Chat</small></button>
-      <button data-app-page="settings">⚙<small>Settings</small></button>
-      <button data-app-page="profile">◎<small>Profile</small></button>
-    </nav>
+    
   </section>
 
   <!-- ================= PROFILE PAGE ================= -->
@@ -411,13 +477,7 @@
         <button class="btn btn-primary" id="saveProfileBtn" type="button">Save Changes</button>
       </div>
     </div>
-    <nav class="bottom-nav app-bottom-nav">
-      <button data-app-page="dashboard">▣<small>Chats</small></button>
-      <button data-app-page="contacts">♙<small>Contacts</small></button>
-      <button class="bottom-new-chat">＋<small>New Chat</small></button>
-      <button data-app-page="settings">⚙<small>Settings</small></button>
-      <button class="active" data-app-page="profile">◎<small>Profile</small></button>
-    </nav>
+    
   </section>
 
   <!-- ================= SETTINGS PAGE ================= -->
@@ -471,27 +531,6 @@
         </div>
       </div>
     </div>
-    <nav class="bottom-nav app-bottom-nav">
-      <button data-app-page="dashboard">▣<small>Chats</small></button>
-      <button data-app-page="contacts">♙<small>Contacts</small></button>
-      <button class="bottom-new-chat">＋<small>New Chat</small></button>
-      <button class="active" data-app-page="settings">⚙<small>Settings</small></button>
-      <button data-app-page="profile">◎<small>Profile</small></button>
-          <button class="setting-link"><span>🚫 Blocked Users</span><small>Manage blocked contacts ›</small></button>
-        </div>
-
-        <div class="settings-group danger-group">
-          <button class="setting-link danger"><span>↪ Logout</span><small>Sign out of this device</small></button>
-        </div>
-      </div>
-    </div>
-    <nav class="bottom-nav app-bottom-nav">
-      <button data-app-page="dashboard">▣<small>Chats</small></button>
-      <button data-app-page="contacts">♙<small>Contacts</small></button>
-      <button class="bottom-new-chat">＋<small>New Chat</small></button>
-      <button class="active" data-app-page="settings">⚙<small>Settings</small></button>
-      <button data-app-page="profile">◎<small>Profile</small></button>
-    </nav>
   </section>
 
   <!-- ================= NOTIFICATIONS PAGE ================= -->
@@ -523,27 +562,7 @@
 
   </div>
 
-  <nav class="bottom-nav app-bottom-nav">
-    <button data-app-page="dashboard">
-      ▣<small>Chats</small>
-    </button>
-
-    <button data-app-page="contacts">
-      ♙<small>Contacts</small>
-    </button>
-
-    <button class="bottom-new-chat">
-      ＋<small>New Chat</small>
-    </button>
-
-    <button class="active" data-app-page="notifications">
-      🔔<small>Alerts</small>
-    </button>
-
-    <button data-app-page="profile">
-      ◎<small>Profile</small>
-    </button>
-  </nav>
+  
 
 </section>
 
@@ -571,18 +590,29 @@
 
 	
         <label>Email</label>
-	<input id="registerEmail" type="email" required placeholder="Enter email">
-
+	<input
+	    id="registerEmail"
+	    type="email"
+	    required
+	    placeholder="Enter email"
+	    maxlength="254"
+	    autocomplete="email"
+	    pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+   	 title="Enter a valid email address (example: user@gmail.com)"
+	>
 	<label>Phone Number</label>
 	<input
-  	id="registerPhone"
-  	type="tel"
-  	required
-  	placeholder="Enter phone number"
-  	maxlength="15"
-  	inputmode="numeric"
+	    id="registerPhone"
+	    type="tel"
+	    required
+	    placeholder="Enter 10-digit mobile number"
+	    maxlength="10"
+	    minlength="10"
+	    pattern="[6-9][0-9]{9}"
+	    inputmode="numeric"
+	    autocomplete="tel"
+	    title="Enter a valid 10-digit Indian mobile number"
 	>
-
         <label>Password</label>
         <input
             id="registerPassword"
@@ -657,6 +687,16 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="script.js"></script>
+  
+<!-- COMMON MOBILE NAVIGATION -->
+<nav class="bottom-nav app-bottom-nav common-bottom-nav">
+  <button data-app-page="dashboard">▣<small>Chats</small></button>
+  <button data-app-page="contacts">♙<small>Contacts</small></button>
+  <button class="bottom-new-chat">＋<small>New Chat</small></button>
+  <button data-app-page="profile">◎<small>Profile</small></button>
+  <button data-app-page="settings">⚙<small>Settings</small></button>
+</nav>
+
+<script src="script.js"></script>
 </body>
 </html>

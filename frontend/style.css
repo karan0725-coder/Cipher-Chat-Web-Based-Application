@@ -377,9 +377,42 @@ footer { border-top: 1px solid var(--line); background: var(--panel); }
 .new-chat-btn { min-height: 40px; padding: 0 15px; }
 .dashboard-content { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px 1fr; }
 .conversation-panel { border-right: 1px solid var(--line); background: var(--panel); padding: 14px; overflow: auto; }
-.search-box { position: relative; margin-bottom: 12px; }
-.search-box > input { padding-left: 30px; }
-.search-box::before { content: "⌕"; position: absolute; left: 10px; top: 7px; z-index: 2; color: var(--muted); }
+.search-box {
+    position: relative;
+    width: 100%;
+    margin-bottom: 16px;
+    flex-shrink: 0;
+}
+
+.search-box::before {
+    content: "⌕";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: var(--muted);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.search-box > input {
+    width: 100%;
+    height: 44px;
+    box-sizing: border-box;
+    padding: 0 14px 0 42px !important;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg-2);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+}
+
+.search-box > input:focus {
+    border-color: #6d4aff;
+    box-shadow: 0 0 0 2px rgba(109, 74, 255, 0.15);
+}
 .dash-conversation-list { display: grid; gap: 4px; }
 .dash-conversation {
   position: relative;
@@ -401,6 +434,28 @@ footer { border-top: 1px solid var(--line); background: var(--panel); }
 .dash-conversation time { align-self: start; color: var(--muted); font-size: 8px; }
 .dash-conversation i { position: absolute; right: 8px; bottom: 7px; min-width: 15px; height: 15px; display: grid; place-items: center; border-radius: 50%; background: var(--primary); color: white; font-size: 7px; font-style: normal; }
 .dashboard-chat { min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+/* Mobile: switch from chats list to chat screen */
+#dashboardPage .dashboard-content.mobile-chat-open .conversation-panel {
+    display: none !important;
+}
+
+#dashboardPage .dashboard-content.mobile-chat-open .dashboard-chat {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100% !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+/* Back button */
+#dashboardPage .mobile-back {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+}
 .dashboard-chat-head { min-height: 62px; padding: 0 18px; display: flex; align-items: center; gap: 9px; border-bottom: 1px solid var(--line); background: var(--panel); }
 .chat-person b { display: block; font-size: 12px; }
 .chat-person small { display: block; color: var(--success); font-size: 8px; margin-top: 2px; }
@@ -1216,3 +1271,600 @@ body {
         min-width: 0;
     }
 }
+/* ===== CIPHERCHAT MOBILE DASHBOARD FIX ===== */
+
+@media (max-width: 800px) {
+
+    #dashboardPage {
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    .dashboard-layout {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 100% !important;
+    }
+
+    .dashboard-main {
+        display: flex !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        height: 100% !important;
+    }
+
+    .dashboard-top {
+        width: 100%;
+        min-width: 0;
+        flex-shrink: 0;
+    }
+
+    .dashboard-content {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        height: auto !important;
+        flex: 1 1 auto !important;
+        overflow: hidden !important;
+    }
+
+    .conversation-panel {
+        display: none !important;
+    }
+
+    .dashboard-chat {
+        display: flex !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        height: 100% !important;
+        margin: 0 !important;
+    }
+
+    .dashboard-chat-head,
+    .encrypted-banner,
+    .dashboard-messages,
+    .dashboard-composer {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .dashboard-messages {
+        flex: 1 1 auto !important;
+        overflow-y: auto !important;
+    }
+
+    .dashboard-composer {
+        flex-shrink: 0 !important;
+        margin: 0 8px 75px !important;
+        width: calc(100% - 16px) !important;
+    }
+
+    .bottom-nav {
+        display: grid !important;
+    }
+}
+
+/* Extra small screens */
+@media (max-width: 480px) {
+    .dashboard-top {
+        padding: 0 10px !important;
+    }
+
+    .dashboard-chat-head {
+        padding: 0 10px !important;
+    }
+
+    .dashboard-messages {
+        padding: 12px !important;
+    }
+
+    .dashboard-composer {
+        grid-template-columns: 30px minmax(0, 1fr) 30px 38px !important;
+    }
+
+    .dashboard-composer input {
+        width: 100%;
+        min-width: 0;
+    }
+
+}
+/* ==========================================
+   CIPHERCHAT - MOBILE DASHBOARD FIX
+   ========================================== */
+
+@media screen and (max-width: 800px) {
+
+    html, body {
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        overflow-x: hidden;
+    }
+
+    #dashboardPage {
+        width: 100%;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    #dashboardPage .dashboard-layout {
+        display: block !important;
+        width: 100% !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    /* Mobile: sidebar completely removed */
+    #dashboardPage .dashboard-sidebar {
+        display: none !important;
+    }
+
+    #dashboardPage .sidebar-open,
+    #dashboardPage .sidebar-open-btn {
+        display: none !important;
+    }
+
+    /* Main dashboard */
+    #dashboardPage .dashboard-main {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+    }
+
+    #dashboardPage .dashboard-top {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 68px !important;
+        padding: 0 12px !important;
+        flex-shrink: 0 !important;
+    }
+
+    #dashboardPage .dashboard-content {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 0 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    /* Chat */
+
+    #dashboardPage .conversation-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100% !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    border-right: none !important;
+}
+    #dashboardPage .dashboard-chat {
+        display: none !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        height: 100% !important;
+        flex: 1 1 0 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    #dashboardPage .dashboard-chat-head {
+        width: 100% !important;
+        min-height: 57px !important;
+        padding: 0 10px !important;
+        flex-shrink: 0 !important;
+    }
+
+    #dashboardPage .encrypted-banner {
+        max-width: 100% !important;
+        flex-shrink: 0 !important;
+    }
+
+    #dashboardPage .dashboard-messages {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 0 !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding: 12px !important;
+    }
+
+    #dashboardPage .message-row {
+        max-width: 100% !important;
+    }
+
+    /* Message input */
+    #dashboardPage .dashboard-composer {
+        display: grid !important;
+        grid-template-columns: 32px minmax(0, 1fr) 32px 40px !important;
+        width: calc(100% - 16px) !important;
+        max-width: calc(100% - 16px) !important;
+        min-width: 0 !important;
+        margin: 8px 8px 76px !important;
+        flex-shrink: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    #dashboardPage .dashboard-composer input {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    /* Bottom navigation */
+    #dashboardPage .bottom-nav {
+        position: fixed !important;
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        height: 64px !important;
+        z-index: 999 !important;
+        margin: 0 !important;
+    }
+
+    #dashboardPage .bottom-nav button {
+        min-width: 0 !important;
+        padding: 4px 0 !important;
+    }
+
+    #dashboardPage .sidebar-open {
+        display: block !important;
+        flex-shrink: 0 !important;
+    }
+
+    #dashboardPage .dashboard-title {
+        min-width: 0 !important;
+    }
+
+    #dashboardPage .dashboard-actions {
+        flex-shrink: 0 !important;
+    }
+}
+/* Extra small phones */
+@media screen and (max-width: 480px) {
+
+    #dashboardPage .dashboard-title h1 {
+        font-size: 17px !important;
+    }
+
+    #dashboardPage .dashboard-title p {
+        font-size: 10px !important;
+    }
+
+    #dashboardPage .dashboard-top {
+        min-height: 65px !important;
+    }
+
+    #dashboardPage .dashboard-composer {
+        grid-template-columns: 28px minmax(0, 1fr) 28px 36px !important;
+    }
+
+    #dashboardPage .dashboard-messages .message {
+        max-width: 88% !important;
+    }
+}
+.sidebar-open-btn {
+    display: none;
+}
+
+@media (max-width: 800px) {
+    .dash-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sidebar-open-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: transparent;
+        color: var(--text);
+        font-size: 20px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+}
+/* CipherChat Welcome Screen */
+
+.chat-welcome {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.welcome-icon {
+    width: 76px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(104, 61, 255, 0.15);
+    border: 1px solid rgba(104, 61, 255, 0.35);
+    border-radius: 24px;
+    font-size: 36px;
+    margin-bottom: 20px;
+}
+
+.chat-welcome h1 {
+    font-size: 26px;
+    margin: 0 0 10px;
+}
+
+.welcome-subtitle {
+    color: var(--muted);
+    margin-bottom: 28px;
+}
+
+.welcome-features {
+    width: 100%;
+    max-width: 420px;
+    display: grid;
+    gap: 12px;
+    text-align: left;
+}
+
+.welcome-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 14px;
+}
+
+.welcome-feature > span {
+    font-size: 23px;
+}
+
+.welcome-feature h3 {
+    font-size: 14px;
+    margin: 0 0 6px;
+}
+
+.welcome-feature p {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.6;
+}
+
+.welcome-footer {
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+#conversationContent {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#conversationContent.hidden {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+    .chat-welcome {
+        padding: 18px;
+    }
+
+    .chat-welcome h1 {
+        font-size: 22px;
+    }
+
+    .welcome-feature {
+        padding: 12px;
+    }
+}
+
+/* CipherChat mobile dashboard: 4-tab bottom navigation */
+@media (max-width: 800px) {
+  #dashboardPage .dashboard-bottom-nav {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    height: 68px !important;
+    position: fixed !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    z-index: 2000 !important;
+    border-radius: 18px !important;
+  }
+
+  #dashboardPage .dashboard-bottom-nav button {
+    flex: unset !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    font-size: 19px !important;
+  }
+
+  #dashboardPage .dashboard-bottom-nav button small {
+    font-size: 10px !important;
+  }
+}
+
+/* Mobile UI cleanup */
+@media (max-width: 800px) {
+  #dashboardPage .dashboard-top .sidebar-open {
+    display: none !important;
+  }
+
+  #contactsPage .page-header button[data-app-page="dashboard"] {
+    display: none !important;
+  }
+}
+
+/* Contacts page mobile navigation cleanup */
+@media (max-width: 800px) {
+  #contactsPage .page-header button[data-app-page="dashboard"],
+  #contactsPage .page-header .new-chat-btn {
+    display: none !important;
+  }
+
+  #contactsPage .app-bottom-nav {
+    display: flex !important;
+  }
+
+  #contactsPage .app-bottom-nav .bottom-new-chat {
+    display: flex !important;
+  }
+}
+
+/* =====================================================
+   CIPHERCHAT - FINAL COMMON MOBILE/TABLET NAV
+   Desktop layout remains unchanged
+   ===================================================== */
+@media screen and (max-width: 800px) {
+
+  .common-bottom-nav {
+    display: flex !important;
+    position: fixed !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    height: 68px !important;
+    padding: 5px !important;
+    box-sizing: border-box !important;
+    z-index: 99999 !important;
+
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-around !important;
+    gap: 0 !important;
+
+    border: 1px solid rgba(255,255,255,.12) !important;
+    border-radius: 20px !important;
+    background: rgba(12,16,30,.88) !important;
+    backdrop-filter: blur(20px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+    box-shadow: 0 10px 35px rgba(0,0,0,.30) !important;
+  }
+
+  body.light .common-bottom-nav {
+    background: rgba(255,255,255,.88) !important;
+    border-color: rgba(0,0,0,.08) !important;
+  }
+
+  .common-bottom-nav button {
+    flex: 1 1 20% !important;
+    width: 20% !important;
+    min-width: 0 !important;
+    height: 58px !important;
+    padding: 5px 1px !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 14px !important;
+    color: #aab1c5 !important;
+    opacity: .82 !important;
+    font-size: 20px !important;
+    cursor: pointer !important;
+  }
+
+  .common-bottom-nav button small {
+    display: block !important;
+    font-size: 10px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  .common-bottom-nav button.active {
+    color: #8b70ff !important;
+    opacity: 1 !important;
+  }
+
+  .common-bottom-nav button.bottom-new-chat {
+    color: #aab1c5 !important;
+  }
+
+  /* Hide top New Chat buttons on mobile/tablet */
+  .new-chat-btn,
+  .page-header .new-chat-btn {
+    display: none !important;
+  }
+
+  /* Hide Back to Dashboard buttons on mobile/tablet */
+  .page-header button[data-app-page="dashboard"] {
+    display: none !important;
+  }
+
+  /* Prevent page content from hiding behind bottom navigation */
+  .app-page-inner {
+    padding-bottom: 95px !important;
+  }
+}
+/* CIPHERCHAT NAVBAR VISIBILITY - FINAL FIX */
+
+/* Desktop: always hide mobile navbar */
+@media (min-width: 801px) {
+    nav.common-bottom-nav {
+        display: none !important;
+    }
+}
+
+/* Mobile & tablet: hidden by default */
+@media (max-width: 800px) {
+    nav.common-bottom-nav {
+        display: none !important;
+    }
+
+    /* Only show after login */
+    body.logged-in nav.common-bottom-nav {
+        display: flex !important;
+    }
+}
+   

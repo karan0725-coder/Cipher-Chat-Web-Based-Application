@@ -384,15 +384,17 @@ function loadUserChats() {
     loadUsers();
 }
 let selectedUsername = null;
-
 function openConversation(username, button) {
-    document
-        .querySelectorAll(".dash-conversation")
+
+    document.querySelectorAll(".dash-conversation")
         .forEach(item => item.classList.remove("active"));
 
-    button.classList.add("active");
+    button?.classList.add("active");
 
     selectedUsername = username;
+
+    document.getElementById("chatWelcome")?.classList.add("hidden");
+    document.getElementById("conversationContent")?.classList.remove("hidden");
 
     const activePerson = document.getElementById("activePerson");
 
@@ -400,13 +402,32 @@ function openConversation(username, button) {
         activePerson.textContent = username;
     }
 
+    // Mobile: switch from chats list to chat screen
+    if (window.matchMedia("(max-width: 800px)").matches) {
+        document.querySelector("#dashboardPage .dashboard-content")
+            ?.classList.add("mobile-chat-open");
+    }
+
     loadMessageHistory(username);
 
-    // Make sure WebSocket is connected
     if (!socket || socket.readyState !== WebSocket.OPEN) {
         connectWebSocket();
     }
 }
+// Mobile back button: return to chats list
+document.querySelector(".mobile-back")?.addEventListener("click", () => {
+
+    document.querySelector("#dashboardPage .dashboard-content")
+        ?.classList.remove("mobile-chat-open");
+
+    document.getElementById("conversationContent")
+        ?.classList.add("hidden");
+
+    document.querySelectorAll(".dash-conversation")
+        .forEach(item => item.classList.remove("active"));
+
+    selectedUsername = null;
+});
 function setPage(page) {
   const isDashboard = page === "dashboard";
   homePage.classList.toggle("hidden", isDashboard);
@@ -488,7 +509,13 @@ document.querySelectorAll(".login-btn").forEach(btn => {
 /* New chat modal */
 const newChatModal = document.getElementById("newChatModal");
 document.querySelectorAll(".new-chat-btn, .bottom-new-chat").forEach(btn => {
-  btn.addEventListener("click", () => newChatModal.classList.add("open"));
+  btn.addEventListener("click", () => {
+    if (!currentUsername) {
+      loginModal?.classList.add("open");
+      return;
+    }
+    newChatModal?.classList.add("open");
+  });
 });
 document.querySelectorAll(".modal-close").forEach(btn => {
   btn.addEventListener("click", () => btn.closest(".modal-backdrop").classList.remove("open"));
@@ -643,8 +670,14 @@ document.getElementById("createChatBtn")?.addEventListener("click", async () => 
 
 /* Dashboard sidebar */
 const sidebar = document.getElementById("dashboardSidebar");
-document.querySelector(".sidebar-open")?.addEventListener("click", () => sidebar.classList.toggle("open"));
 
+document.querySelector(".sidebar-open")?.addEventListener("click", () => {
+    sidebar.classList.toggle("open");
+});
+
+document.getElementById("sidebarOpenBtn")?.addEventListener("click", () => {
+    sidebar.classList.remove("open");
+});
 /* Dashboard nav demo */
 document.querySelectorAll(".dash-nav").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -730,19 +763,7 @@ socket.send(JSON.stringify({
 
 input.value = "";
 });
-/* Bottom navigation demo */
-document.querySelectorAll(".bottom-nav button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".bottom-nav button").forEach(x => x.classList.remove("active"));
-    btn.classList.add("active");
-    if (btn.classList.contains("dashboard-home")) {
-      setPage("home");
-      return;
-    }
-    if (btn.classList.contains("bottom-new-chat")) return;
-    toast(btn.textContent.replace(/\s+/g, " ").trim());
-  });
-});
+
 
 /* Escape closes overlays */
 document.addEventListener("keydown", (e) => {
@@ -792,7 +813,22 @@ sessionStorage.setItem("cipherchat-current-page", page);
         page === "dashboard" ? "dashboardPage" : page + "Page";
 
     document.getElementById(targetId)?.classList.remove("hidden");
+// Responsive dashboard view
+if (page === "dashboard") {
+    const welcome = document.getElementById("chatWelcome");
+    const conversation = document.getElementById("conversationContent");
+    const isMobileOrTablet = window.matchMedia("(max-width: 1024px)").matches;
 
+    if (isMobileOrTablet) {
+        // Mobile: show chats list by default
+        welcome?.classList.add("hidden");
+        conversation?.classList.add("hidden");
+    } else {
+        // Desktop: show welcome screen
+        welcome?.classList.remove("hidden");
+        conversation?.classList.add("hidden");
+    }
+}
     // Load profile
     if (page === "profile") {
         loadProfilePage();
@@ -871,7 +907,23 @@ document.querySelectorAll("[data-dash]").forEach(btn => {
 });
 
 document.querySelectorAll("[data-app-page]").forEach(btn => {
-  btn.addEventListener("click", () => showAppPage(btn.dataset.appPage));
+  btn.addEventListener("click", () => {
+    const page = btn.dataset.appPage;
+
+    if (!currentUsername) {
+      if (page === "dashboard") {
+        setPage("home");
+        document.querySelectorAll(".common-bottom-nav button")
+          .forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      } else {
+        loginModal?.classList.add("open");
+      }
+      return;
+    }
+
+    showAppPage(page);
+  });
 });
 
 document.querySelectorAll(".register-open").forEach(btn => {
@@ -989,6 +1041,7 @@ document.getElementById("loginSubmit")?.addEventListener("click", async (event) 
 
         sessionStorage.setItem("cipherchat-username", data.username);
         currentUsername = data.username;
+	updateBottomNavVisibility();
         updateUserUI(data.username);
 
         console.log("Login successful:", data.username);
@@ -1069,6 +1122,10 @@ document.querySelector(".danger-group .setting-link.danger")?.addEventListener("
 
     // Remove local session
     sessionStorage.removeItem("cipherchat-username");
+
+    currentUsername = null;
+	updateBottomNavVisibility();
+    sessionStorage.removeItem("cipherchat-current-page");
 
     toast("Logged out successfully.");
 
@@ -1196,8 +1253,17 @@ document.getElementById("logoutMenuBtn")?.addEventListener("click", () => {
         location.reload();
     }
 });
-
-
+function updateBottomNavVisibility() {
+    if (currentUsername) {
+        document.body.classList.add("logged-in");
+        document.body.classList.remove("logged-out");
+    } else {
+        document.body.classList.add("logged-out");
+        document.body.classList.remove("logged-in");
+    }
+}
+// Set navbar visibility on initial page load
+updateBottomNavVisibility();
 
 
 
