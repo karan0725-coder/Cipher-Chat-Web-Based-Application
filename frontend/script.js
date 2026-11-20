@@ -4,7 +4,7 @@ const dashboardPage = document.getElementById("dashboardPage");
 const mobileMenu = document.getElementById("mobileMenu");
 const toastEl = document.getElementById("toast");
 const siteHeader = document.getElementById("siteHeader");
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "http://10.54.14.176:8000";
 
 let socket = null;
 let currentUsername = sessionStorage.getItem("cipherchat-username");
@@ -799,6 +799,7 @@ const allAppPages = [
   "registerPage"
 ];
 function showAppPage(page) {
+	    if (page === "chats") page = "dashboard";
 sessionStorage.setItem("cipherchat-current-page", page);
     // Hide all app pages
     allAppPages.forEach(id => {
@@ -813,6 +814,12 @@ sessionStorage.setItem("cipherchat-current-page", page);
         page === "dashboard" ? "dashboardPage" : page + "Page";
 
     document.getElementById(targetId)?.classList.remove("hidden");
+	if (page === "dashboard") {
+    const dashboard = document.getElementById("dashboardPage");
+    dashboard?.classList.remove("hidden");
+    dashboard?.style.removeProperty("display");
+}
+
 // Responsive dashboard view
 if (page === "dashboard") {
     const welcome = document.getElementById("chatWelcome");

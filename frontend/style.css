@@ -1867,4 +1867,118 @@ body {
         display: flex !important;
     }
 }
-   
+/* =========================================================
+   CIPHERCHAT - FINAL DASHBOARD LAYOUT FIX
+   ========================================================= */
+
+#dashboardPage:not(.hidden) {
+    display: block !important;
+}
+
+#dashboardPage .dashboard-layout {
+    width: 100%;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    display: grid !important;
+    grid-template-columns: 190px minmax(0, 1fr) !important;
+    overflow: hidden !important;
+}
+
+#dashboardPage .dashboard-main {
+    min-width: 0 !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+
+#dashboardPage .dashboard-content {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    display: grid !important;
+    grid-template-columns: 300px minmax(0, 1fr) !important;
+    overflow: hidden !important;
+}
+
+#dashboardPage .conversation-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+#dashboardPage .dash-conversation-list {
+    flex: 1 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+}
+
+#dashboardPage .dashboard-chat {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+}
+
+#dashboardPage #conversationContent {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+#dashboardPage .dashboard-messages {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+}
+
+#dashboardPage .dashboard-composer {
+    flex-shrink: 0 !important;
+}
+
+
+/* Mobile & tablet */
+@media (max-width: 1024px) {
+
+    #dashboardPage .dashboard-layout {
+        display: block !important;
+        width: 100% !important;
+        height: 100dvh !important;
+    }
+
+    #dashboardPage .dashboard-sidebar {
+        display: none !important;
+    }
+
+    #dashboardPage .dashboard-content {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+    }
+
+    #dashboardPage .conversation-panel {
+        display: flex !important;
+        width: 100% !important;
+        height: 100% !important;
+        flex: 1 !important;
+    }
+
+    #dashboardPage .dashboard-chat {
+        display: none !important;
+        width: 100% !important;
+        height: 100% !important;
+        flex: 1 !important;
+    }
+
+    #dashboardPage .dashboard-content.mobile-chat-open .conversation-panel {
+        display: none !important;
+    }
+
+    #dashboardPage .dashboard-content.mobile-chat-open .dashboard-chat {
+        display: flex !important;
+    }
+}   

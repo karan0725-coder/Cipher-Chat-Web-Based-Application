@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CipherChat secure private chat frontend">
+  <title>CipherChat — Secure Conversations</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#" data-page="home" aria-label="CipherChat Home">
+      <span class="brand-mark">💬</span>
+      <span>
+        <strong>Cipher<span>Chat</span></strong>
+        <small>Secure. Private. Yours.</small>
+      </span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#home" data-page="home">Home</a>
+      <a class="nav-link" href="#features" data-page="home">Features</a>
+      <a class="nav-link" href="#security" data-page="home">Security</a>
+      <a class="nav-link" href="#about" data-page="home">About</a>
+      <a class="nav-link" href="#developer" data-page="home">Developer</a>
+      <a class="nav-link" href="#contact" data-page="home">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn btn-outline login-btn" type="button">Login</button>
+      <button class="btn btn-primary get-started-btn" type="button">Get Started</button>
+      <button class="icon-btn theme-toggle" type="button" aria-label="Toggle theme">☾</button>
+      <button class="icon-btn menu-toggle" type="button" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <!-- Mobile navigation -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#home" data-page="home">Home</a>
+    <a href="#features" data-page="home">Features</a>
+    <a href="#security" data-page="home">Security</a>
+    <a href="#about" data-page="home">About</a>
+    <a href="#developer" data-page="home">Developer</a>
+    <a href="#contact" data-page="home">Contact</a>
+    <button class="btn btn-primary mobile-start">Get Started</button>
+  </div>
+
+  <!-- ================= HOME ================= -->
+  <main id="homePage">
+
+    <section class="hero section-shell" id="home">
+      <div class="hero-copy">
+        <div class="security-pill">🔒 <span>End-to-End Encrypted</span></div>
+
+        <h1>Secure Conversations,<br>
+          <span>Private</span> Connections.
+        </h1>
+
+        <p>
+          CipherChat is a modern, secure and fast web-based chat application.
+          Your messages are protected with end-to-end encryption so that only
+          you and your friend can read them.
+        </p>
+
+        <div class="hero-buttons">
+          <button class="btn btn-primary btn-large dashboard-btn" type="button">➤ &nbsp;Start Chatting</button>
+          <button class="btn btn-outline btn-large login-btn" type="button">⇥ &nbsp;Login</button>
+        </div>
+
+        <div class="trust-row">
+          <div class="trust-card">🛡️ <span>100% Private</span></div>
+          <div class="trust-card">⚡ <span>Real-time Messaging</span></div>
+          <div class="trust-card">▤ <span>No Data Storage</span></div>
+        </div>
+      </div>
+
+      <!-- Browser/chat preview -->
+      <div class="hero-preview">
+        <div class="chat-app-preview">
+          <aside class="preview-sidebar">
+            <div class="preview-brand">💬 <b>CipherChat</b></div>
+            <button class="preview-menu active">▣ &nbsp; Chats</button>
+            <button class="preview-menu">♙ &nbsp; Contacts</button>
+            <button class="preview-menu">◎ &nbsp; Profile</button>
+            <button class="preview-menu">⚙ &nbsp; Settings</button>
+            <button class="preview-menu">♧ &nbsp; Help</button>
+            <button class="preview-menu">⇥ &nbsp; Logout</button>
+            <div class="preview-user">
+              <div class="avatar purple">A</div>
+              <div><b>Aniket</b><small>● Online</small></div>
+              <span>⋮</span>
+            </div>
+          </aside>
+
+          <section class="preview-conversations">
+            <div class="preview-title">Conversations <span>↗</span></div>
+            <input class="preview-search" placeholder="Search conversations..." aria-label="Search conversations">
+            <div class="conversation-list">
+              <div class="conversation active"><div class="avatar green">A</div><div><b>Aniket</b><small>Hey! How are you?</small></div><time>10:30 AM</time></div>
+              <div class="conversation"><div class="avatar pink">S</div><div><b>Sneha</b><small>Okay, will do that.</small></div><time>Yesterday</time></div>
+              <div class="conversation"><div class="avatar orange">R</div><div><b>Rohit</b><small>Thanks!</small></div><time>Yesterday</time></div>
+              <div class="conversation"><div class="avatar teal">P</div><div><b>Priya</b><small>See you tomorrow.</small></div><time>22 May</time></div>
+              <div class="conversation"><div class="avatar blue">M</div><div><b>Meet</b><small>Uploaded a file 📎</small></div><time>20 May</time></div>
+              <div class="conversation"><div class="avatar violet">D</div><div><b>Dev Team</b><small>Project update at 5 PM</small></div><time>18 May</time></div>
+            </div>
+          </section>
+
+          <section class="preview-chat">
+            <div class="preview-chat-head">
+              <span>←</span>
+              <div class="avatar green">A</div>
+              <div><b>Aniket</b><small>● Online</small></div>
+              <div class="head-tools">⌕ &nbsp; ▣ &nbsp; ⋮</div>
+            </div>
+            <div class="encrypted-label">🔒 Messages are end-to-end encrypted</div>
+            <div class="messages">
+              <div class="message incoming">Hey! How are you?<small>10:30 AM</small></div>
+              <div class="message outgoing">I'm good! How about you?<small>10:31 AM ✓✓</small></div>
+              <div class="message incoming">I'm good too! Working on a project.<small>10:32 AM</small></div>
+              <div class="message outgoing">Nice! What kind of project?<small>10:33 AM ✓✓</small></div>
+              <div class="message incoming">It's a secure chat application.<br>Pretty exciting! 🚀<small>10:34 AM</small></div>
+              <div class="message outgoing">That's awesome! All the best 🎉<small>10:35 AM ✓✓</small></div>
+            </div>
+            <div class="composer">
+              <button type="button">☺</button>
+              <input placeholder="Type a message..." aria-label="Preview message">
+              <button type="button">⌕</button>
+              <button class="send" type="button">➤</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="features-section section-shell" id="features">
+      <div class="section-heading">
+        <h2>Why Choose <span>CipherChat</span>?</h2>
+        <p>Built with security and simplicity in mind.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon purple-icon">♜</div>
+          <h3>End-to-End Encryption</h3>
+          <p>Your messages are encrypted on your device and can only be read by the intended recipient.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon blue-icon">⚡</div>
+          <h3>Real-time Messaging</h3>
+          <p>Instantly send and receive messages in real-time with a smooth and fast experience.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon green-icon">🔒</div>
+          <h3>Private &amp; Secure</h3>
+          <p>We don't store your chats. Your privacy is our priority always.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon orange-icon">♟</div>
+          <h3>Easy to Use</h3>
+          <p>A clean and simple interface designed for seamless communication.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon purple-icon">☁</div>
+          <h3>Web Based</h3>
+          <p>Access your chats from anywhere, anytime using your favorite browser.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="info-strip section-shell" id="security">
+      <div>
+        <span class="eyebrow">SECURITY FIRST</span>
+        <h2>Privacy without compromise.</h2>
+      </div>
+      <p>Designed around secure conversations, minimal data collection and a simple user experience.</p>
+    </section>
+
+    <section class="about-section section-shell" id="about">
+      <div>
+        <span class="eyebrow">ABOUT CIPHERCHAT</span>
+        <h2>Private communication, made simple.</h2>
+        <p>CipherChat is a frontend concept for a modern secure messaging platform. This implementation is intentionally frontend-only and can later be connected to any backend.</p>
+      </div>
+      <div class="about-points">
+        <div>✓ Responsive on desktop, laptop, tablet and mobile</div>
+        <div>✓ Dark and light themes</div>
+        <div>✓ Vanilla JavaScript interactions</div>
+        <div>✓ No framework or external dependency required</div>
+      </div>
+    </section>
+
+    <section class="developer-section section-shell" id="developer">
+      <div class="developer-card">
+        <div class="developer-avatar">👨🏻‍💻</div>
+        <div>
+          <span class="eyebrow">DEVELOPER</span>
+          <h2>Built with ❤️ by <span>Karan Ahire</span></h2>
+          <p>Full Stack Developer</p>
+        </div>
+      </div>
+    </section>
+
+    <footer id="contact">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <div class="brand-inline"><span class="brand-mark">💬</span><strong>Cipher<span>Chat</span></strong></div>
+          <p>A secure and private web-based chat application with end-to-end encryption. Your privacy is our promise.</p>
+          <div class="socials"><span>◉</span><span>in</span><span>♥</span><span>◎</span></div>
+        </div>
+        <div class="footer-col"><h4>Quick Links</h4><a href="#home">Home</a><a href="#features">Features</a><a href="#security">Security</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+        <div class="footer-col"><h4>Security</h4><a href="#security">End-to-End Encryption</a><a href="#security">No Data Storage</a><a href="#security">Privacy Policy</a><a href="#security">Terms of Service</a></div>
+        <div class="footer-col"><h4>Developer</h4><p>Developed with ❤️ by</p><strong>Karan Ahire</strong><p>Full Stack Developer</p><div class="socials"><span>◉</span><span>in</span><span>✉</span></div></div>
+      </div>
+      <div class="copyright">© 2026 CipherChat. All rights reserved.</div>
+    </footer>
+  </main>
+
+  <!-- ================= DASHBOARD ================= -->
+  <main id="dashboardPage" class="dashboard-page hidden">
+    <div class="dashboard-layout">
+
+      <aside class="dashboard-sidebar" id="dashboardSidebar">
+	      <div class="dash-brand">
+    <button class="sidebar-open-btn" id="sidebarOpenBtn" type="button">☰</button>
+    <span class="brand-mark">💬</span>
+    <b>Cipher<span>Chat</span></b>
+</div>
+        <nav>
+          <button class="dash-nav active" data-dash="chats">▣ <span>Chats</span></button>
+          <button class="dash-nav" data-dash="contacts">♙ <span>Contacts</span></button>
+          <button class="dash-nav" data-dash="profile">◎ <span>Profile</span></button>
+          <button class="dash-nav" data-dash="settings">⚙ <span>Settings</span></button>
+          <button class="dash-nav" data-dash="notifications">♧ <span>Notifications</span><em>3</em></button>
+        </nav>
+
+<div class="dash-user">
+  <div class="avatar purple">A</div>
+
+  <div class="dash-user-info">
+    <b>Aniket</b>
+    <small>● Online</small>
+  </div>
+
+  <button class="user-menu-toggle" id="userMenuToggle"
+          type="button" aria-label="User menu">⋮</button>
+
+  <div class="user-dropdown" id="userDropdown">
+    <button type="button" class="user-dropdown-item" id="openSettingsBtn">
+      ⚙ Settings
+    </button>
+
+    <button type="button" class="user-dropdown-item logout-option"
+            id="logoutMenuBtn">
+      ↪ Logout
+    </button>
+  </div>
+</div>
+
+      </aside>
+
+      <section class="dashboard-main">
+        <div class="dashboard-top">
+          <button class="icon-btn sidebar-open" type="button">☰</button>
+          <div class="dashboard-title">
+            <h1>Chats</h1>
+            <p>Secure conversations</p>
+          </div>
+          <div class="dashboard-actions">
+            <button class="icon-btn theme-toggle" type="button">☾</button>
+            <button class="btn btn-primary new-chat-btn" type="button">＋ <span>New Chat</span></button>
+          </div>
+        </div>
+
+        <div class="dashboard-content">
+          <section class="conversation-panel">
+		  <div class="search-box">
+    <input id="chatSearch" type="search" placeholder="Search conversations...">
+</div>
+            <div id="dashConversationList" class="dash-conversation-list">
+		    
+            </div>
+          </section>
+
+	  <section class="dashboard-chat">
+
+    <!-- Welcome Screen -->
+    <div id="chatWelcome" class="chat-welcome">
+
+        <div class="welcome-icon">💬</div>
+
+        <h1>Welcome to CipherChat</h1>
+
+        <p class="welcome-subtitle">
+            Your conversations deserve privacy.
+        </p>
+
+        <div class="welcome-features">
+
+            <div class="welcome-feature">
+                <span>🔒</span>
+                <div>
+                    <h3>End-to-End Encryption</h3>
+                    <p>Your messages are protected during conversations.</p>
+                </div>
+            </div>
+
+            <div class="welcome-feature">
+                <span>🛡️</span>
+                <div>
+                    <h3>Privacy First</h3>
+                    <p>Chat with privacy and keep your conversations personal.</p>
+                </div>
+            </div>
+
+            <div class="welcome-feature">
+                <span>💬</span>
+                <div>
+                    <h3>Start a Conversation</h3>
+                    <p>Create or join a chat using your shared password.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="welcome-footer">
+            Select a chat or tap <b>＋ New Chat</b> to get started.
+        </p>
+
+    </div>
+
+
+    <!-- Actual Chat -->
+    <div id="conversationContent" class="hidden">
+
+        <div class="dashboard-chat-head">
+            <button class="icon-btn mobile-back" type="button">←</button>
+
+            <div class="avatar green">💬</div>
+
+            <div class="chat-person">
+                <b id="activePerson"></b>
+                <small>● Secure conversation</small>
+            </div>
+
+            <div class="chat-head-actions">
+                <button type="button">☎</button>
+                <button type="button">▣</button>
+                <button type="button">⋮</button>
+            </div>
+        </div>
+
+        <div class="encrypted-banner">
+            🔒 Messages are end-to-end encrypted
+        </div>
+
+        <div class="dashboard-messages" id="messageArea"></div>
+
+        <form class="dashboard-composer" id="messageForm">
+            <button type="button" class="composer-icon">☺</button>
+
+            <input
+                id="messageInput"
+                autocomplete="off"
+                placeholder="Type a message..."
+                required
+            >
+
+            <button type="button" class="composer-icon">📎</button>
+
+            <button class="send-btn" type="submit">➤</button>
+        </form>
+
+    </div>
+
+</section>
+
+    <nav class="bottom-nav app-bottom-nav dashboard-bottom-nav">
+      <button class="active" data-app-page="dashboard">▣<small>Chats</small></button>
+      <button data-app-page="contacts">♙<small>Contacts</small></button>
+      <button data-app-page="profile">◎<small>Profile</small></button>
+      <button data-app-page="settings">⚙<small>Settings</small></button>
+    </nav>
+  </main>
+
+
+  <!-- ================= CONTACTS PAGE ================= -->
+  <section class="app-page hidden" id="contactsPage">
+    <div class="app-page-inner">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">CipherChat</span>
+          <h1>Contacts</h1>
+          <p>Find people and start secure conversations.</p>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+  <button class="btn btn-outline" type="button" data-app-page="dashboard">
+  ← Back to Dashboard
+</button>
+  <button class="btn btn-primary new-chat-btn" type="button">＋ New Chat</button>
+</div>
+      </div>
+
+      <div class="page-toolbar">
+        <div class="search-box wide-search">⌕ <input id="contactSearch" placeholder="Search contacts..." autocomplete="off"></div>
+        <button class="btn btn-outline" type="button" id="addContactBtn">＋ Add Contact</button>
+      </div>
+<div class="contacts-layout">
+
+    <div class="contact-section">
+        <h2>Online <span id="onlineCount">0</span></h2>
+        <div class="contact-grid" id="onlineContacts">
+            <!-- Online contacts will load dynamically -->
+        </div>
+    </div>
+
+    <div class="contact-section">
+        <h2>Offline <span id="offlineCount">0</span></h2>
+        <div class="contact-grid" id="offlineContacts">
+            <!-- Offline contacts will load dynamically -->
+        </div>
+    </div>
+
+</div>
+    </div>
+    <nav class="bottom-nav app-bottom-nav">
+      <button data-app-page="dashboard">▣<small>Chats</small></button>
+      <button class="active" data-app-page="contacts">♙<small>Contacts</small></button>
+      <button class="bottom-new-chat">＋<small>New Chat</small></button>
+      <button data-app-page="settings">⚙<small>Settings</small></button>
+      <button data-app-page="profile">◎<small>Profile</small></button>
+    </nav>
+  </section>
+
+  <!-- ================= PROFILE PAGE ================= -->
+  <section class="app-page hidden" id="profilePage">
+    <div class="app-page-inner narrow-page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Account</span>
+          <h1>My Profile</h1>
+          <p>Manage your public CipherChat profile.</p>
+        </div>
+        <button class="icon-btn" type="button" data-app-page="dashboard">← Back to Dashboard</button>
+      </div>
+
+      <div class="profile-layout">
+        <div class="profile-card profile-hero-card">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar" id="profileAvatar"></div>
+            <button type="button" class="avatar-edit" id="avatarEdit">📷</button>
+          </div>
+          <h2 id="profileName"></h2>
+          <p class="status-online">● Online</p>
+          <p class="muted">Web Developer · Tech Enthusiast</p>
+          <button class="btn btn-primary" type="button" id="editProfileBtn">Edit Profile</button>
+        </div>
+
+	
+<div class="profile-card">
+    <h2>Personal Information</h2>
+
+    <div class="info-row">
+        <span>👤 Username</span>
+        <b id="profileUsername">-</b>
+    </div>
+
+    <div class="info-row">
+        <span>✉ Email</span>
+        <b id="profileEmail">-</b>
+    </div>
+
+    <div class="info-row">
+        <span>📱 Phone</span>
+        <b id="profilePhone">-</b>
+    </div>
+
+    <div class="info-row">
+        <span>🔒 Privacy</span>
+        <b>Private</b>
+    </div>
+</div>
+
+      <div class="profile-card">
+        <h2>About Me</h2>
+        <textarea id="aboutText" rows="4" placeholder="Write something about yourself...">Building secure and simple communication experiences.</textarea>
+        <button class="btn btn-primary" id="saveProfileBtn" type="button">Save Changes</button>
+      </div>
+    </div>
+    <nav class="bottom-nav app-bottom-nav">
+      <button data-app-page="dashboard">▣<small>Chats</small></button>
+      <button data-app-page="contacts">♙<small>Contacts</small></button>
+      <button class="bottom-new-chat">＋<small>New Chat</small></button>
+      <button data-app-page="settings">⚙<small>Settings</small></button>
+      <button class="active" data-app-page="profile">◎<small>Profile</small></button>
+    </nav>
+  </section>
+
+  <!-- ================= SETTINGS PAGE ================= -->
+  <section class="app-page hidden" id="settingsPage">
+    <div class="app-page-inner narrow-page">
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Preferences</span>
+        <h1>Settings</h1>
+        <p>Control your CipherChat experience and privacy.</p>
+    </div>
+
+    <button class="icon-btn" type="button" data-app-page="dashboard">
+        ← Back to Dashboard
+    </button>
+</div>
+      <div class="settings-list">
+        <div class="settings-group">
+          <h2>Appearance</h2>
+          <div class="setting-row">
+            <div class="setting-icon">◐</div><div><b>Theme</b><small>Switch between dark and light mode</small></div>
+            <button class="switch" id="settingsTheme" type="button" aria-label="Toggle theme"><span></span></button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon">🔤</div><div><b>Compact Mode</b><small>Reduce spacing for smaller screens</small></div>
+            <button class="switch" id="compactMode" type="button"><span></span></button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h2>Notifications</h2>
+          <div class="setting-row">
+            <div class="setting-icon">♧</div><div><b>Message Notifications</b><small>Receive alerts for new messages</small></div>
+            <button class="switch active" type="button"><span></span></button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon">🔊</div><div><b>Message Sound</b><small>Play a sound for incoming messages</small></div>
+            <button class="switch active" type="button"><span></span></button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h2>Privacy & Security</h2><h2>Aniket</h2>
+          <button class="setting-link"><span>🔒 Privacy</span><small>Who can message you <b>All Contacts</b> ›</small></button>
+          <button class="setting-link"><span>🔑 Change Password</span><small>Update your account password ›</small></button>
+          <button class="setting-link"><span>🚫 Blocked Users</span><small>Manage blocked contacts ›</small></button>
+        </div>
+
+        <div class="settings-group danger-group">
+          <button class="setting-link danger"><span>↪ Logout</span><small>Sign out of this device</small></button>
+        </div>
+      </div>
+    </div>
+    <nav class="bottom-nav app-bottom-nav">
+      <button data-app-page="dashboard">▣<small>Chats</small></button>
+      <button data-app-page="contacts">♙<small>Contacts</small></button>
+      <button class="bottom-new-chat">＋<small>New Chat</small></button>
+      <button class="active" data-app-page="settings">⚙<small>Settings</small></button>
+      <button data-app-page="profile">◎<small>Profile</small></button>
+          <button class="setting-link"><span>🚫 Blocked Users</span><small>Manage blocked contacts ›</small></button>
+        </div>
+
+        <div class="settings-group danger-group">
+          <button class="setting-link danger"><span>↪ Logout</span><small>Sign out of this device</small></button>
+        </div>
+      </div>
+    </div>
+    <nav class="bottom-nav app-bottom-nav">
+      <button data-app-page="dashboard">▣<small>Chats</small></button>
+      <button data-app-page="contacts">♙<small>Contacts</small></button>
+      <button class="bottom-new-chat">＋<small>New Chat</small></button>
+      <button class="active" data-app-page="settings">⚙<small>Settings</small></button>
+      <button data-app-page="profile">◎<small>Profile</small></button>
+    </nav>
+  </section>
+
+  <!-- ================= NOTIFICATIONS PAGE ================= -->
+<section class="app-page hidden" id="notificationsPage">
+
+  <div class="app-page-inner">
+
+    <div class="page-header">
+      <div>
+        <span class="eyebrow">CipherChat</span>
+        <h1>Notifications</h1>
+        <p>Messages and alerts from your conversations.</p>
+      </div>
+
+      <button class="btn btn-outline" type="button" data-app-page="dashboard">
+        ← Back to Dashboard
+      </button>
+    </div>
+
+    <div class="notification-list" id="notificationList">
+
+      <div class="notification-empty" id="notificationEmpty">
+        <div style="font-size:40px;">🔔</div>
+        <h3>No new notifications</h3>
+        <p>New messages will appear here.</p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <nav class="bottom-nav app-bottom-nav">
+    <button data-app-page="dashboard">
+      ▣<small>Chats</small>
+    </button>
+
+    <button data-app-page="contacts">
+      ♙<small>Contacts</small>
+    </button>
+
+    <button class="bottom-new-chat">
+      ＋<small>New Chat</small>
+    </button>
+
+    <button class="active" data-app-page="notifications">
+      🔔<small>Alerts</small>
+    </button>
+
+    <button data-app-page="profile">
+      ◎<small>Profile</small>
+    </button>
+  </nav>
+
+</section>
+
+  <!-- ================= CREATE ACCOUNT PAGE ================= -->
+  <section class="app-page hidden" id="registerPage">
+    <div class="auth-page">
+      <div class="auth-side">
+        <div class="auth-logo">💬</div>
+        <h1>Join <span>CipherChat</span></h1>
+        <p>Secure. Private. Yours.</p>
+        <div class="auth-benefits">
+          <div>🔐 <b>End-to-End Encrypted</b><small>Your messages stay private.</small></div>
+          <div>⚡ <b>Real-time Messaging</b><small>Fast and smooth conversations.</small></div>
+          <div>🛡 <b>Privacy First</b><small>No unnecessary data storage.</small></div>
+        </div>
+      </div>
+
+      <form class="register-card" id="registerForm">
+        <span class="eyebrow">New Account</span>
+        <h1>Create Account</h1>
+        <p>Join CipherChat today.</p>
+
+        <label>Username</label>
+        <input id="registerUsername" required placeholder="Enter username">
+
+	
+        <label>Email</label>
+	<input
+	    id="registerEmail"
+	    type="email"
+	    required
+	    placeholder="Enter email"
+	    maxlength="254"
+	    autocomplete="email"
+	    pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+   	 title="Enter a valid email address (example: user@gmail.com)"
+	>
+	<label>Phone Number</label>
+	<input
+	    id="registerPhone"
+	    type="tel"
+	    required
+	    placeholder="Enter 10-digit mobile number"
+	    maxlength="10"
+	    minlength="10"
+	    pattern="[6-9][0-9]{9}"
+	    inputmode="numeric"
+	    autocomplete="tel"
+	    title="Enter a valid 10-digit Indian mobile number"
+	>
+        <label>Password</label>
+        <input
+            id="registerPassword"
+            type="password"
+            required
+            placeholder="Enter password"
+            autocomplete="new-password"
+        >
+
+        <label>Confirm Password</label>
+        <input
+            id="confirmPassword"
+            type="password"
+            required
+            placeholder="Confirm password"
+            autocomplete="new-password"
+        >
+
+        <button type="submit" class="btn btn-primary full-width">
+            Create Account
+        </button>
+      </form>
+    </div>
+  </section>
+
+<!-- NEW CHAT MODAL -->
+<div class="modal-backdrop" id="newChatModal">
+    <div class="modal auth-modal">
+        <button class="modal-close" type="button">×</button>
+
+        <div class="modal-logo">💬</div>
+        <h2>Start a New Chat</h2>
+        <p>Create a private chat or join an existing room.</p>
+
+        <label>Username</label>
+        <input id="newChatUsername" type="text"
+               placeholder="Enter username">
+
+        <label>Shared Password</label>
+	<input id="modalNewChatPassword" type="password"
+       placeholder="Enter shared password">
+
+	<button id="createChatBtn" class="btn btn-primary full-width start-chat-modal"
+                type="button">Create Chat</button>
+
+        <div class="auth-switch">
+            Already have a chat?
+            <button type="button" class="text-btn" id="joinChatBtn">
+                Join Chat
+            </button>
+        </div>
+    </div>
+</div>
+
+  <!-- ================= LOGIN MODAL ================= -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal auth-modal">
+      <button class="modal-close" type="button">×</button>
+      <div class="modal-logo">💬</div>
+      <h2>Welcome Back! 👋</h2>
+      <p>Login to continue to CipherChat.</p>
+      <label>Username</label>
+		<input id="loginUsername" type="text" placeholder="Enter your username">
+
+		<label>Password</label>
+		<input id="loginPassword" type="password" placeholder="Enter your password">
+
+		<button id="loginSubmit" class="btn btn-primary full-width" type="button">Login</button>
+	<div class="auth-switch">Don’t have an account? <button type="button" class="text-btn register-open">Create Account</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
