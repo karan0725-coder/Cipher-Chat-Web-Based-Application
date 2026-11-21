@@ -1056,51 +1056,97 @@ body {
 }
 
 /* =========================================================
-   MOBILE
+   MOBILE CHAT LAYOUT
    ========================================================= */
 
 @media (max-width: 800px) {
 
     #dashboardPage {
-        height: 100vh;
-        overflow: hidden;
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100dvh !important;
+        overflow: hidden !important;
     }
 
-    .dashboard-main {
-        height: 100%;
+    #dashboardPage .dashboard-layout {
+        display: block !important;
+        height: 100% !important;
+        overflow: hidden !important;
     }
 
-    .dashboard-content {
-        height: calc(100vh - 82px - 62px);
-        min-height: 0;
-
-        display: grid;
-        grid-template-columns: 1fr;
-
-        overflow: hidden;
+    #dashboardPage .dashboard-main {
+        display: flex !important;
+        flex-direction: column !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
     }
 
-    .conversation-panel {
-        display: none;
+    #dashboardPage .dashboard-top {
+        flex-shrink: 0 !important;
     }
 
-    .dashboard-chat {
-        height: 100%;
-        min-height: 0;
+    #dashboardPage .dashboard-content {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 0 !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
     }
 
-    .dashboard-messages {
-        min-height: 0;
-        flex: 1;
+    #dashboardPage .conversation-panel {
+        display: none !important;
     }
 
-    .dashboard-composer {
+    #dashboardPage .dashboard-chat {
+        display: none !important;
+        flex-direction: column !important;
+        flex: 1 1 0 !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    #dashboardPage .dashboard-content.mobile-chat-open .dashboard-chat {
+        display: flex !important;
+    }
+
+    #dashboardPage .dashboard-chat-head,
+    #dashboardPage .encrypted-banner {
+        flex-shrink: 0 !important;
+    }
+
+    #dashboardPage .dashboard-messages {
+        flex: 1 1 0 !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding: 12px 10px !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #dashboardPage .dashboard-composer {
+        flex-shrink: 0 !important;
+        width: 100% !important;
         margin: 0 !important;
-        margin-bottom: 0 !important;
+        padding: 8px !important;
+        box-sizing: border-box !important;
+    }
+
+    #dashboardPage .bottom-nav {
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        height: 62px !important;
+        z-index: 999 !important;
     }
 }
-
 /* Small mobile */
+
 @media (max-width: 600px) {
 
     .dashboard-content {
@@ -1273,84 +1319,6 @@ body {
 }
 /* ===== CIPHERCHAT MOBILE DASHBOARD FIX ===== */
 
-@media (max-width: 800px) {
-
-    #dashboardPage {
-        width: 100%;
-        max-width: 100%;
-        height: 100dvh;
-        overflow: hidden;
-    }
-
-    .dashboard-layout {
-        display: block !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        height: 100% !important;
-    }
-
-    .dashboard-main {
-        display: flex !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        height: 100% !important;
-    }
-
-    .dashboard-top {
-        width: 100%;
-        min-width: 0;
-        flex-shrink: 0;
-    }
-
-    .dashboard-content {
-        display: grid !important;
-        grid-template-columns: minmax(0, 1fr) !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        height: auto !important;
-        flex: 1 1 auto !important;
-        overflow: hidden !important;
-    }
-
-    .conversation-panel {
-        display: none !important;
-    }
-
-    .dashboard-chat {
-        display: flex !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        height: 100% !important;
-        margin: 0 !important;
-    }
-
-    .dashboard-chat-head,
-    .encrypted-banner,
-    .dashboard-messages,
-    .dashboard-composer {
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-    }
-
-    .dashboard-messages {
-        flex: 1 1 auto !important;
-        overflow-y: auto !important;
-    }
-
-    .dashboard-composer {
-        flex-shrink: 0 !important;
-        margin: 0 8px 75px !important;
-        width: calc(100% - 16px) !important;
-    }
-
-    .bottom-nav {
-        display: grid !important;
-    }
-}
 
 /* Extra small screens */
 @media (max-width: 480px) {
@@ -1940,38 +1908,64 @@ body {
     flex-shrink: 0 !important;
 }
 
-
-/* Mobile & tablet */
+/* Mobile & Tablet Layout */
 @media (max-width: 1024px) {
 
-    #dashboardPage .dashboard-layout {
-        display: block !important;
+    #dashboardPage {
+        position: fixed !important;
+        inset: 0 !important;
         width: 100% !important;
         height: 100dvh !important;
+        overflow: hidden !important;
+    }
+
+    #dashboardPage .dashboard-layout {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
     }
 
     #dashboardPage .dashboard-sidebar {
         display: none !important;
     }
 
+    #dashboardPage .dashboard-main {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+
     #dashboardPage .dashboard-content {
         display: flex !important;
         flex-direction: column !important;
         width: 100% !important;
+        flex: 1 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
     }
 
     #dashboardPage .conversation-panel {
-        display: flex !important;
         width: 100% !important;
         height: 100% !important;
         flex: 1 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
     }
 
     #dashboardPage .dashboard-chat {
         display: none !important;
+        flex-direction: column !important;
         width: 100% !important;
         height: 100% !important;
         flex: 1 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
     }
 
     #dashboardPage .dashboard-content.mobile-chat-open .conversation-panel {
@@ -1981,4 +1975,255 @@ body {
     #dashboardPage .dashboard-content.mobile-chat-open .dashboard-chat {
         display: flex !important;
     }
-}   
+
+    #dashboardPage .dashboard-chat-head,
+    #dashboardPage .encrypted-banner {
+        flex-shrink: 0 !important;
+    }
+
+    #dashboardPage .dashboard-messages {
+        flex: 1 1 0 !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        overscroll-behavior: contain !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+
+    #dashboardPage .dashboard-composer {
+        flex-shrink: 0 !important;
+    }
+}
+/* =========================================================
+   CIPHERCHAT - STABLE MOBILE APP LAYOUT
+   Add this block at the VERY END of style.css.
+   Desktop styles are not changed.
+   ========================================================= */
+@media (max-width: 800px) {
+  html, body {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+
+  /* Dashboard: fixed viewport, no page scrolling */
+  #dashboardPage {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  #dashboardPage .dashboard-layout,
+  #dashboardPage .dashboard-main {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  #dashboardPage .dashboard-layout { display: block !important; }
+  #dashboardPage .dashboard-sidebar { display: none !important; }
+  #dashboardPage .dashboard-main {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  #dashboardPage .dashboard-top { flex: 0 0 auto !important; }
+  #dashboardPage .dashboard-content {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  #dashboardPage .conversation-panel {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  #dashboardPage .dash-conversation-list {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  #dashboardPage .dashboard-chat {
+    display: none !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  #dashboardPage .dashboard-content.mobile-chat-open .conversation-panel { display: none !important; }
+  #dashboardPage .dashboard-content.mobile-chat-open .dashboard-chat { display: flex !important; }
+  #dashboardPage .dashboard-chat-head,
+  #dashboardPage .encrypted-banner { flex: 0 0 auto !important; }
+  #dashboardPage .dashboard-messages {
+    display: block !important;
+    flex: 1 1 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  #dashboardPage .dashboard-composer {
+    flex: 0 0 auto !important;
+    width: calc(100% - 16px) !important;
+    max-width: calc(100% - 16px) !important;
+    margin: 8px 8px 86px !important;
+    box-sizing: border-box !important;
+  }
+  #dashboardPage nav.bottom-nav {
+    position: fixed !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    height: 68px !important;
+    margin: 0 !important;
+    z-index: 10000 !important;
+  }
+}
+
+
+/* Contacts, Profile, Settings, Notifications: page stays fixed;	heir main content region scrolls; navigation stays anchored. */
+@media (max-width: 800px) {
+  #contactsPage, #profilePage, #settingsPage, #notificationsPage {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  #contactsPage.hidden, #profilePage.hidden, #settingsPage.hidden, #notificationsPage.hidden {
+    display: none !important;
+  }
+  #contactsPage .app-page-inner,
+  #profilePage .app-page-inner,
+  #settingsPage .app-page-inner,
+  #notificationsPage .app-page-inner {
+    width: calc(100% - 24px) !important;
+    max-width: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    flex: 1 1 0 !important;
+    margin: 0 auto !important;
+    padding: 16px 0 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  #contactsPage .page-header,
+  #contactsPage .page-toolbar,
+  #profilePage .page-header,
+  #settingsPage .page-header,
+  #notificationsPage .page-header {
+    flex: 0 0 auto !important;
+  }
+  #contactsPage .contacts-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    gap: 14px !important;
+  }
+  #contactsPage .contact-section { flex: 0 0 auto !important; }
+  #contactsPage .contact-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #profilePage .profile-layout,
+  #settingsPage .settings-list,
+  #notificationsPage .notification-list {
+    flex: 1 1 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding-bottom: 12px !important;
+  }
+  #profilePage .profile-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    margin-bottom: 0 !important;
+  }
+  #profilePage .profile-card { flex: 0 0 auto !important; }
+  #settingsPage .settings-list {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-content: start !important;
+    gap: 14px !important;
+    flex: 1 1 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding-bottom: 110px !important;
+    box-sizing: border-box !important;
+}
+  #notificationsPage .notification-list { display: block !important; }
+  #contactsPage nav.app-bottom-nav,
+  #profilePage nav.app-bottom-nav,
+  #settingsPage nav.app-bottom-nav,
+  #notificationsPage nav.app-bottom-nav {
+    display: flex !important;
+    position: fixed !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    height: 68px !important;
+    flex: 0 0 68px !important;
+    margin: 0 !important;
+    z-index: 10000 !important;
+  }
+  #contactsPage .app-page-inner,
+#profilePage .app-page-inner,
+#settingsPage .app-page-inner,
+#notificationsPage .app-page-inner {
+    padding-bottom: 0 !important;
+}
+}
+/* Hide scrollbar but keep scrolling enabled */
+#contactsPage,
+#contactsPage * ,
+#profilePage,
+#profilePage * ,
+#settingsPage,
+#settingsPage * {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+#contactsPage *::-webkit-scrollbar,
+#profilePage *::-webkit-scrollbar,
+#settingsPage *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}

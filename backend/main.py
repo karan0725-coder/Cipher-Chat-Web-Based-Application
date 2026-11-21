@@ -75,6 +75,108 @@ def get_users(db: Session = Depends(get_db)):
         }
         for user in users
     ]
+@app.get("/contacts/{username}")
+def get_contacts(username: str, db: Session = Depends(get_db)):
+
+    user = db.query(User).filter(
+        User.username == username
+    ).first()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    contacts = db.query(User).join(
+        Contact, Contact.contact_id == User.id
+    ).filter(
+        Contact.user_id == user.id
+    ).all()
+
+    return [
+        {
+            "id": contact.id,
+            "username": contact.username,
+            "is_online": contact.is_online
+        }
+        for contact in contacts
+    ]
+@app.get("/contacts/{username}")
+def get_contacts(username: str, db: Session = Depends(get_db)):
+    # tumhara existing GET contacts code
+    ...
+
+
+@app.post("/contacts")
+def add_contact(
+    username: str,
+    contact_username: str,
+    db: Session = Depends(get_db)
+):
+    user = db.query(User).filter(
+        User.username == username
+    ).first()
+
+    contact_user = db.query(User).filter(
+        User.username == contact_username
+    ).first()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    if not contact_user:
+        raise HTTPException(status_code=404, detail="Contact user not found")
+
+    if user.id == contact_user.id:
+        raise HTTPException(status_code=400, detail="Cannot add yourself")
+
+    existing = db.query(Contact).filter(
+        Contact.user_id == user.id,
+        Contact.contact_id == contact_user.id
+    ).first()
+
+    if existing:
+        raise HTTPException(status_code=400, detail="Contact already added")
+
+    new_contact = Contact(
+        user_id=user.id,
+        contact_id=contact_user.id
+    )
+
+    db.add(new_contact)
+    db.commit()
+
+    return {"message": "Contact added successfully"}
+
+
+    # tumhara existing profile code
+@app.delete("/contacts/{username}/{contact_username}")
+def remove_contact(
+    username: str,
+    contact_username: str,
+    db: Session = Depends(get_db)
+):
+    user = db.query(User).filter(
+        User.username == username
+    ).first()
+
+    contact_user = db.query(User).filter(
+        User.username == contact_username
+    ).first()
+
+    if not user or not contact_user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    contact = db.query(Contact).filter(
+        Contact.user_id == user.id,
+        Contact.contact_id == contact_user.id
+    ).first()
+
+    if not contact:
+        raise HTTPException(status_code=404, detail="Contact not found")
+
+    db.delete(contact)
+    db.commit()
+
+    return {"message": "Contact removed successfully"}
 @app.get("/profile/{username}")
 def get_profile(
     username: str,

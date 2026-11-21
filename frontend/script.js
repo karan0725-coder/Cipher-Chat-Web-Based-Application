@@ -4,8 +4,7 @@ const dashboardPage = document.getElementById("dashboardPage");
 const mobileMenu = document.getElementById("mobileMenu");
 const toastEl = document.getElementById("toast");
 const siteHeader = document.getElementById("siteHeader");
-const API_URL = "http://10.54.14.176:8000";
-
+const API_URL = `http://${window.location.hostname}:8000`;
 let socket = null;
 let currentUsername = sessionStorage.getItem("cipherchat-username");
 function connectWebSocket() {
@@ -21,8 +20,8 @@ function connectWebSocket() {
     }
 
     socket = new WebSocket(
-        `ws://127.0.0.1:8000/ws/${encodeURIComponent(currentUsername)}`
-    );
+    `ws://${window.location.hostname}:8000/ws/${encodeURIComponent(currentUsername)}`
+);
 
     socket.onopen = () => {
         console.log("WebSocket connected as:", currentUsername);
@@ -304,29 +303,31 @@ async function loadContacts() {
     const offlineList = document.getElementById("offlineContacts");
 
     if (!onlineList || !offlineList) return;
+	try {
+    const response = await fetch(
+        `${API_URL}/chats/${encodeURIComponent(currentUsername)}`
+    );
 
-    try {
-        const response = await fetch(`${API_URL}/users`);
+    if (!response.ok) {
+        throw new Error("Failed to fetch chats");
+    }
 
-        if (!response.ok) {
-            throw new Error("Failed to fetch users");
-        }
+    const chats = await response.json();
 
-        const users = await response.json();
+    onlineList.innerHTML = "";
+    offlineList.innerHTML = "";
 
-        onlineList.innerHTML = "";
-        offlineList.innerHTML = "";
+    const contacts = chats.map(chat => ({
+        username: chat.other_user,
+        is_online: chat.is_online
+    }));
 
-        const contacts = users.filter(
-            user => user.username !== currentUsername
-        );
+    const onlineUsers = contacts.filter(user => user.is_online);
+    const offlineUsers = contacts.filter(user => !user.is_online);
 
-        const onlineUsers = contacts.filter(user => user.is_online);
-        const offlineUsers = contacts.filter(user => !user.is_online);
-
-        document.getElementById("onlineCount").textContent = onlineUsers.length;
-        document.getElementById("offlineCount").textContent = offlineUsers.length;
-
+    document.getElementById("onlineCount").textContent = onlineUsers.length;
+    document.getElementById("offlineCount").textContent = offlineUsers.length;
+	
         function createContactCard(user) {
             const card = document.createElement("button");
             card.type = "button";
@@ -1086,10 +1087,32 @@ document.getElementById("contactSearch")?.addEventListener("input", e => {
     card.style.display = card.dataset.contact.toLowerCase().includes(q) ? "" : "none";
   });
 });
+document.getElementById("addContactBtn")?.addEventListener("click", async () => {
+    const name = prompt("Enter username to add:");
+    if (!name?.trim()) return;
 
-document.getElementById("addContactBtn")?.addEventListener("click", () => {
-  const name = prompt("Enter username to add:");
-  if (name?.trim()) toast(`${name.trim()} added to contacts (demo).`);
+    const contactUsername = name.trim();
+
+    try {
+        const response = await fetch(
+            `${API_URL}/contacts?username=${encodeURIComponent(currentUsername)}&contact_username=${encodeURIComponent(contactUsername)}`,
+            {
+                method: "POST"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Unable to add contact");
+        }
+
+        toast(`${contactUsername} added successfully!`);
+        await loadContacts();
+
+    } catch (error) {
+        toast(error.message);
+    }
 });
 
 document.getElementById("editProfileBtn")?.addEventListener("click", () => {
