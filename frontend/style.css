@@ -2173,19 +2173,7 @@ body {
     margin-bottom: 0 !important;
   }
   #profilePage .profile-card { flex: 0 0 auto !important; }
-  #settingsPage .settings-list {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    align-content: start !important;
-    gap: 14px !important;
-    flex: 1 1 0 !important;
-    height: 0 !important;
-    min-height: 0 !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    padding-bottom: 110px !important;
-    box-sizing: border-box !important;
-}
+  #settingsPage .settings-list { display: grid !important; align-content: start !important; gap: 14px !important; }
   #notificationsPage .notification-list { display: block !important; }
   #contactsPage nav.app-bottom-nav,
   #profilePage nav.app-bottom-nav,
@@ -2203,27 +2191,194 @@ body {
     z-index: 10000 !important;
   }
   #contactsPage .app-page-inner,
-#profilePage .app-page-inner,
-#settingsPage .app-page-inner,
-#notificationsPage .app-page-inner {
-    padding-bottom: 0 !important;
-}
-}
-/* Hide scrollbar but keep scrolling enabled */
-#contactsPage,
-#contactsPage * ,
-#profilePage,
-#profilePage * ,
-#settingsPage,
-#settingsPage * {
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
+  #profilePage .app-page-inner,
+  #settingsPage .app-page-inner,
+  #notificationsPage .app-page-inner { padding-bottom: 88px !important; }
+  .app-bottom-nav button { min-width: 0 !important; }
 }
 
-#contactsPage *::-webkit-scrollbar,
-#profilePage *::-webkit-scrollbar,
-#settingsPage *::-webkit-scrollbar {
+/* Mobile final polish: hide scrollbars without disabling scroll, keep settings clear of nav */
+@media (max-width: 800px) {
+  #contactsPage .contacts-layout,
+  #profilePage .profile-layout,
+  #settingsPage .settings-list,
+  #notificationsPage .notification-list {
+    scrollbar-width: none !important;
+  }
+  #contactsPage .contacts-layout::-webkit-scrollbar,
+  #profilePage .profile-layout::-webkit-scrollbar,
+  #settingsPage .settings-list::-webkit-scrollbar,
+  #notificationsPage .notification-list::-webkit-scrollbar {
     display: none !important;
     width: 0 !important;
-    height: 0 !important;
+  }
+  #settingsPage .settings-list {
+    padding-bottom: 100px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* MOBILE REGISTER PAGE: allow form scrolling, hide scrollbar */
+@media (max-width: 800px) {
+  body:has(.auth-page) {
+    height: 100dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .auth-page {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: calc(100% - 24px) !important;
+    max-width: 560px !important;
+    min-height: 100dvh !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 auto !important;
+    padding: 12px 0 28px !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+    gap: 12px !important;
+  }
+  .auth-side { padding: 12px 8px !important; }
+  .auth-benefits { display: none !important; }
+  .register-card { flex: 0 0 auto !important; width: 100% !important; box-sizing: border-box !important; }
+  body:has(.auth-page) { scrollbar-width: none !important; }
+  body:has(.auth-page)::-webkit-scrollbar { display: none !important; width: 0 !important; }
+}
+
+/* SETTINGS - FINAL MOBILE FIX */
+@media (max-width: 800px) {
+
+    #settingsPage {
+        height: 100dvh !important;
+        overflow: hidden !important;
+    }
+
+    #settingsPage .app-page-inner {
+        display: flex !important;
+        flex-direction: column !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        flex: 1 1 auto !important;
+        padding: 14px 0 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    #settingsPage .page-header {
+        flex-shrink: 0 !important;
+        margin-bottom: 14px !important;
+    }
+
+    #settingsPage .settings-list {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 0 !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        gap: 12px !important;
+        margin: 0 !important;
+        padding: 0 0 100px !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+        scrollbar-width: none !important;
+        -webkit-overflow-scrolling: touch !important;
+        overscroll-behavior: contain !important;
+    }
+
+    #settingsPage .settings-list::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+    }
+
+    #settingsPage .settings-group {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    #settingsPage .setting-row,
+    #settingsPage .setting-link {
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+    }
+
+    #settingsPage nav.app-bottom-nav {
+        position: fixed !important;
+        left: 10px !important;
+        right: 10px !important;
+        bottom: max(10px, env(safe-area-inset-bottom)) !important;
+        width: auto !important;
+        height: 68px !important;
+        margin: 0 !important;
+        z-index: 10000 !important;
+    }
+}
+/* ================= MESSAGE POPUP ================= */
+
+.message-popup {
+    position: fixed;
+    top: 28%;
+    left: 50%;
+    transform: translate(-50%, -30px);
+    width: min(360px, calc(100% - 30px));
+    padding: 15px 18px;
+    background: var(--card-bg, #111827);
+    color: var(--text, #fff);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.message-popup.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+}
+
+.message-popup-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.message-popup-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--primary, #6366f1);
+    color: #fff;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.message-popup-sender {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.message-popup-text {
+    font-size: 13px;
+    line-height: 1.5;
+    opacity: 0.85;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .message-popup {
+        top: 25%;
+        width: calc(100% - 28px);
+    }
 }

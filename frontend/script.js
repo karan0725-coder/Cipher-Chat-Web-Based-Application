@@ -58,15 +58,16 @@ if (isCurrentChat) {
          * If message is from another user,
          * create notification.
          */
-        if (message.sender !== currentUsername) {
+	if (message.sender !== currentUsername) {
+    console.log("Creating notification from:", message.sender);
 
-            console.log(
-                "Creating notification from:",
-                message.sender
-            );
+    addNotification(message);
 
-            addNotification(message);
-        }
+    // Show popup only if this sender's chat is not currently open
+    if (message.sender !== selectedUsername) {
+        showMessagePopup(message);
+    }
+}
     };
 
     socket.onclose = () => {
@@ -111,76 +112,206 @@ if (profileUsername) {
   const profileAvatar = document.querySelector(".profile-avatar");
   if (profileAvatar) profileAvatar.textContent = username.charAt(0).toUpperCase();
 }
+const NOTIFICATION_STORAGE_KEY = `cipherchat-notifications-${currentUsername}`;
+
+function getSavedNotifications() {
+    try {
+        return JSON.parse(localStorage.getItem(NOTIFICATION_STORAGE_KEY)) || [];
+    } catch {
+        return [];
+    }
+}
+
+function saveNotifications(notifications) {
+    localStorage.setItem(
+        NOTIFICATION_STORAGE_KEY,
+        JSON.stringify(notifications)
+    );
+}
+
 function addNotification(message) {
+    const notifications = getSavedNotifications();
 
-    const notificationList =
-        document.getElementById("notificationList");
+    const notificationData = {
+        id: Date.now() + Math.random(),
+        sender: message.sender,
+        content: message.content,
+        created_at: message.created_at || new Date().toISOString(),
+        read: false
+    };
 
-    if (!notificationList) {
-        console.log("Notification list not found.");
+    notifications.unshift(notificationData);
+    saveNotifications(notifications);
+
+    renderNotifications();
+}
+
+function renderNotifications() {
+    const notificationList = document.getElementById("notificationList");
+    if (!notificationList) return;
+
+    const notifications = getSavedNotifications();
+
+    notificationList.innerHTML = "";
+
+    if (notifications.length === 0) {
+        notificationList.innerHTML = `
+            <div class="notification-empty" id="notificationEmpty">
+                <div style="font-size:40px;">🔔</div>
+                <h3>No new notifications</h3>
+                <p>New messages will appear here.</p>
+            </div>
+        `;
+        updateNotificationCount();
         return;
     }
 
-    const notification =
-        document.createElement("div");
+    notifications.forEach(message => {
+        const notification = document.createElement("div");
+        notification.className = "notification-item";
 
-    notification.className = "notification-item";
+        if (!message.read) {
+            notification.classList.add("unread");
+        }
 
-    const date = new Date(message.created_at);
+        const date = new Date(message.created_at);
+        const time = date.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
 
-    const time = date.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit"
+        const avatar = document.createElement("div");
+        avatar.className = "avatar green";
+        avatar.textContent = message.sender.charAt(0).toUpperCase();
+
+        const content = document.createElement("div");
+        content.className = "notification-content";
+
+        const username = document.createElement("b");
+        username.textContent = message.sender;
+
+        const text = document.createElement("p");
+        text.textContent = message.content;
+
+        const timestamp = document.createElement("small");
+        timestamp.textContent = time;
+
+        content.append(username, text, timestamp);
+        notification.append(avatar, content);
+
+        notification.addEventListener("click", () => {
+            showAppPage("dashboard");
+
+            const target = [...document.querySelectorAll(".dash-conversation")]
+                .find(x => x.dataset.name === message.sender);
+
+            if (target) {
+                target.click();
+            }
+
+            // Mark this notification as read
+            const updated = getSavedNotifications().map(item =>
+                item.id === message.id ? { ...item, read: true } : item
+            );
+
+            saveNotifications(updated);
+            renderNotifications();
+        });
+
+        notificationList.appendChild(notification);
     });
 
-    notification.innerHTML = `
-        <div class="avatar green">
-            ${message.sender.charAt(0).toUpperCase()}
-        </div>
+    updateNotificationCount();
+}
+/* ================= INSTANT MESSAGE POPUP ================= */
 
-        <div class="notification-content">
-            <b>${message.sender}</b>
-            <p>${message.content}</p>
-            <small>${time}</small>
-        </div>
-    `;
+let messagePopupTimer = null;
 
-    notification.addEventListener("click", () => {
+function showMessagePopup(message) {
+    let popup = document.getElementById("messagePopup");
+
+    if (!popup) {
+        popup = document.createElement("div");
+        popup.id = "messagePopup";
+        popup.className = "message-popup";
+
+        popup.innerHTML = `
+            <div class="message-popup-header">
+                <div class="message-popup-avatar"></div>
+                <div class="message-popup-sender"></div>
+            </div>
+            <div class="message-popup-text"></div>
+        `;
+
+        document.body.appendChild(popup);
+    }
+
+    popup.querySelector(".message-popup-avatar").textContent =
+        message.sender.charAt(0).toUpperCase();
+
+    popup.querySelector(".message-popup-sender").textContent =
+        message.sender;
+
+    popup.querySelector(".message-popup-text").textContent =
+        message.content;
+
+    popup.onclick = () => {
+        popup.classList.remove("show");
 
         showAppPage("dashboard");
 
-        const target =
-            [...document.querySelectorAll(".dash-conversation")]
+        const target = [...document.querySelectorAll(".dash-conversation")]
             .find(x => x.dataset.name === message.sender);
 
-        if (target) {
-            target.click();
-        }
+        if (target) target.click();
+    };
+
+    clearTimeout(messagePopupTimer);
+
+    popup.classList.remove("show");
+
+    requestAnimationFrame(() => {
+        popup.classList.add("show");
     });
 
-    notificationList.prepend(notification);
-
-    document
-        .getElementById("notificationEmpty")
-        ?.remove();
-
-    /*
-     * Update notification count
-     */
-    updateNotificationCount();
+    messagePopupTimer = setTimeout(() => {
+        popup.classList.remove("show");
+    }, 2000);
 }
-function updateNotificationCount() {
 
-    const notifications =
-        document.querySelectorAll(".notification-item").length;
+function updateNotificationCount() {
+    const unreadCount = getSavedNotifications()
+        .filter(notification => !notification.read).length;
 
     document
         .querySelectorAll(".dash-nav[data-dash='notifications'] em")
         .forEach(badge => {
-            badge.textContent = notifications;
+            badge.textContent = unreadCount;
+            badge.style.display = unreadCount > 0 ? "" : "none";
         });
 }
 
+// Mark all notifications as read
+document.getElementById("markAllReadBtn")?.addEventListener("click", () => {
+    const notifications = getSavedNotifications().map(notification => ({
+        ...notification,
+        read: true
+    }));
+
+    saveNotifications(notifications);
+    renderNotifications();
+    toast("All notifications marked as read.");
+});
+
+// Delete all notifications
+document.getElementById("deleteAllNotificationsBtn")?.addEventListener("click", () => {
+    saveNotifications([]);
+    renderNotifications();
+    toast("All notifications deleted.");
+});
+
+// Load saved notifications on startup
+renderNotifications();
 function toast(message) {
   toastEl.textContent = message;
   toastEl.classList.add("show");
@@ -1133,11 +1264,6 @@ document.getElementById("settingsTheme")?.addEventListener("click", () => {
   const next = document.body.classList.contains("light") ? "dark" : "light";
   applyTheme(next);
   document.getElementById("settingsTheme")?.classList.toggle("active", next === "light");
-});
-document.getElementById("compactMode")?.addEventListener("click", () => {
-  document.body.classList.toggle("compact");
-  document.getElementById("compactMode")?.classList.toggle("active");
-  toast(document.body.classList.contains("compact") ? "Compact mode enabled." : "Compact mode disabled.");
 });
 
 /* Logout */

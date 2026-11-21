@@ -2196,3 +2196,86 @@ body {
   #notificationsPage .app-page-inner { padding-bottom: 88px !important; }
   .app-bottom-nav button { min-width: 0 !important; }
 }
+
+/* Mobile final polish: hide scrollbars without disabling scroll, keep settings clear of nav */
+@media (max-width: 800px) {
+  #contactsPage .contacts-layout,
+  #profilePage .profile-layout,
+  #settingsPage .settings-list,
+  #notificationsPage .notification-list {
+    scrollbar-width: none !important;
+  }
+  #contactsPage .contacts-layout::-webkit-scrollbar,
+  #profilePage .profile-layout::-webkit-scrollbar,
+  #settingsPage .settings-list::-webkit-scrollbar,
+  #notificationsPage .notification-list::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+  }
+  #settingsPage .settings-list {
+    padding-bottom: 100px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* MOBILE REGISTER PAGE: allow form scrolling, hide scrollbar */
+@media (max-width: 800px) {
+  body:has(.auth-page) {
+    height: 100dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .auth-page {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: calc(100% - 24px) !important;
+    max-width: 560px !important;
+    min-height: 100dvh !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 auto !important;
+    padding: 12px 0 28px !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+    gap: 12px !important;
+  }
+  .auth-side { padding: 12px 8px !important; }
+  .auth-benefits { display: none !important; }
+  .register-card { flex: 0 0 auto !important; width: 100% !important; box-sizing: border-box !important; }
+  body:has(.auth-page) { scrollbar-width: none !important; }
+  body:has(.auth-page)::-webkit-scrollbar { display: none !important; width: 0 !important; }
+}
+
+
+/* SETTINGS: separate scrolling content from fixed bottom navigation */
+@media (max-width: 800px) {
+  #settingsPage .app-page-inner {
+    padding-bottom: 0 !important;
+    min-height: 0 !important;
+  }
+  #settingsPage .settings-list {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-content: start !important;
+    gap: 12px !important;
+    min-height: 0 !important;
+    padding: 0 0 130px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+  #settingsPage .settings-group,
+  #settingsPage .danger-group {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+  }
+  #settingsPage nav.app-bottom-nav {
+    height: 64px !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  }
+}

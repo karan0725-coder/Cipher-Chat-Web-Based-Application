@@ -501,10 +501,6 @@
             <div class="setting-icon">◐</div><div><b>Theme</b><small>Switch between dark and light mode</small></div>
             <button class="switch" id="settingsTheme" type="button" aria-label="Toggle theme"><span></span></button>
           </div>
-          <div class="setting-row">
-            <div class="setting-icon">🔤</div><div><b>Compact Mode</b><small>Reduce spacing for smaller screens</small></div>
-            <button class="switch" id="compactMode" type="button"><span></span></button>
-          </div>
         </div>
 
         <div class="settings-group">
@@ -550,6 +546,15 @@
       </button>
     </div>
 
+    <div class="notification-actions">
+    <button type="button" id="markAllReadBtn">
+        ✓ Mark as Read
+    </button>
+
+    <button type="button" id="deleteAllNotificationsBtn">
+        🗑 Delete All
+    </button>
+</div>
     <div class="notification-list" id="notificationList">
 
       <div class="notification-empty" id="notificationEmpty">
