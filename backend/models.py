@@ -1,7 +1,13 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey
-from datetime import datetime
+from datetime import datetime, timezone
+
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String
 
 from database import Base
+
+
+def utc_now():
+    """SQLite keeps the original UTC timestamps without timezone information."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class User(Base):
@@ -10,51 +16,47 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String(50), unique=True, index=True, nullable=False)
     email = Column(String(100), unique=True, index=True, nullable=False)
-    phone = Column(Integer, nullable=True)
+    phone = Column(String(20), nullable=True)
     password_hash = Column(String(255), nullable=False)
     profile_picture = Column(String(500), nullable=True)
     about = Column(String(500), nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
     is_online = Column(Boolean, default=False)
+
 
 class Message(Base):
     __tablename__ = "messages"
 
     id = Column(Integer, primary_key=True, index=True)
-
     sender = Column(String(50), nullable=False)
     receiver = Column(String(50), nullable=False)
-
     content = Column(String(5000), nullable=False)
+    created_at = Column(DateTime, default=utc_now)
 
-    created_at = Column(DateTime, default=datetime.utcnow)
 
 class Chat(Base):
     __tablename__ = "chats"
 
     id = Column(Integer, primary_key=True, index=True)
-
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
     invited_user = Column(Integer, ForeignKey("users.id"), nullable=False)
-
     password_hash = Column(String(255), nullable=False)
-
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
 
 class ChatMember(Base):
     __tablename__ = "chat_members"
 
     id = Column(Integer, primary_key=True, index=True)
-
     chat_id = Column(Integer, ForeignKey("chats.id"), nullable=False)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    joined_at = Column(DateTime, default=utc_now)
 
-    joined_at = Column(DateTime, default=datetime.utcnow)
+
 class Contact(Base):
     __tablename__ = "contacts"
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     contact_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
