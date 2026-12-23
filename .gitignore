@@ -2,3 +2,13 @@
 *.bak*
 *.backup
 *-backup.css
+
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.db
+*.sqlite3
+.env
+*.bak*
+*.backup
