@@ -190,9 +190,41 @@ def square_png(pixels):
             + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
 
+def photo_peers(db, user_id):
+    # Both people must have joined the same conversation.
+    from sqlalchemy.orm import aliased
+    peer = aliased(ChatMember)
+    restricted = select(ContactPreference.target).where(
+        ContactPreference.owner == user_id, ContactPreference.blocked.is_(True))
+    restricted_by = select(ContactPreference.owner).where(
+        ContactPreference.target == user_id, ContactPreference.blocked.is_(True))
+    return (select(User.id, User.username)
+            .select_from(ChatMember)
+            .join(peer, peer.chat_id == ChatMember.chat_id)
+            .join(User, User.id == peer.user_id)
+            .where(ChatMember.user_id == user_id, User.id != user_id,
+                   User.id.not_in(restricted), User.id.not_in(restricted_by))
+            .distinct())
+
+
+@app.get("/chat-photos/{username}")
+def chat_photos(username: str, db: DbSession, owner: Owner):
+    user = require_user(db, username)
+    peers = photo_peers(db, user.id).subquery()
+    rows = db.execute(select(peers.c.username, ProfilePhoto.png)
+                      .join(ProfilePhoto, ProfilePhoto.user_id == peers.c.id))
+    return {name: "data:image/png;base64," + base64.b64encode(png).decode("ascii")
+            for name, png in rows}
+
+
+async def refresh_peer_photos(names):
+    for name in names:
+        await manager.send_to_user(name, {"type": "refresh_photos"})
+
+
 @app.put("/avatar/{username}")
 @app.delete("/avatar/{username}")
-async def change_photo(username: str, request: Request, db: DbSession, owner: Owner):
+async def change_photo(tasks: BackgroundTasks, username: str, request: Request, db: DbSession, owner: Owner):
     pixels = bytearray()
     if request.method == "PUT":
         async for part in request.stream():
@@ -208,6 +240,7 @@ async def change_photo(username: str, request: Request, db: DbSession, owner: Ow
     else:
         db.execute(delete(ProfilePhoto).where(ProfilePhoto.user_id == user.id))
     db.commit()
+    tasks.add_task(refresh_peer_photos, [name for _, name in db.execute(photo_peers(db, user.id))])
     return {"profile_picture": photo_url(db, user)}
 
 
@@ -307,7 +340,7 @@ def privacy(username: str, db: DbSession, owner: Owner):
 
 @app.put("/blocks/{username}/{other_username}")
 @app.delete("/blocks/{username}/{other_username}")
-def set_block(username: str, other_username: str, request: Request, db: DbSession, owner: Owner):
+def set_block(tasks: BackgroundTasks, username: str, other_username: str, request: Request, db: DbSession, owner: Owner):
     with pair_lock:
         user = require_user(db, username)
         other = require_user(db, other_username)
@@ -315,6 +348,15 @@ def set_block(username: str, other_username: str, request: Request, db: DbSessio
             raise HTTPException(400, "Cannot block yourself")
         preference(db, user.id, other.id).blocked = request.method == "PUT"
         db.commit()
+    if find_chat(db, user.id, other.id):
+        if request.method == "PUT":
+            tasks.add_task(manager.send_presence, username, other_username, False)
+            tasks.add_task(manager.send_presence, other_username, username, False)
+        else:
+            tasks.add_task(publish_presence, username)
+            tasks.add_task(publish_presence, other_username)
+    if find_chat(db, user.id, other.id):
+        tasks.add_task(refresh_peer_photos, [username, other_username])
     return {"ok": True}
 
 
@@ -400,7 +442,7 @@ def create_chat(creator_username: str, target_username: str, password: str, db: 
 
 
 @app.post("/chat/join")
-def join_chat(username: str, other_username: str, password: str, db: DbSession):
+def join_chat(tasks: BackgroundTasks, username: str, other_username: str, password: str, db: DbSession):
     user = require_user(db, username)
     other = require_user(db, other_username, "Other user not found")
     if blocked(db, user.id, other.id):
@@ -416,25 +458,62 @@ def join_chat(username: str, other_username: str, password: str, db: DbSession):
         if member is None:
             db.add(ChatMember(chat_id=chat.id, user_id=user.id))
             db.commit()
+            tasks.add_task(refresh_peer_photos, [username, other_username])
+    tasks.add_task(publish_presence, username)
+    tasks.add_task(publish_presence, other_username)
     return {"message": "Chat joined successfully", "chat_id": chat.id, "with_user": other.username}
 
 
+def allowed_peers(user_id):
+    from sqlalchemy.orm import aliased
+    peer = aliased(ChatMember)
+    denied = select(ContactPreference.target).where(
+        ContactPreference.owner == user_id, ContactPreference.blocked.is_(True))
+    denied_by = select(ContactPreference.owner).where(
+        ContactPreference.target == user_id, ContactPreference.blocked.is_(True))
+    return (select(User.username).select_from(ChatMember)
+            .join(peer, peer.chat_id == ChatMember.chat_id)
+            .join(User, User.id == peer.user_id)
+            .where(ChatMember.user_id == user_id, User.id != user_id,
+                   User.id.not_in(denied), User.id.not_in(denied_by)).distinct())
+
+
+def peers_for_presence(username):
+    with SessionLocal() as db:
+        user = find_user(db, username)
+        return list(db.scalars(allowed_peers(user.id))) if user else []
+
+
+async def publish_presence(username):
+    names = await run_in_threadpool(peers_for_presence, username)
+    for name in names:
+        await manager.send_presence(name, username, username in manager.active_connections)
+
+
 @app.get("/chats/{username}")
-def get_user_chats(username: str, db: DbSession):
+def get_user_chats(username: str, db: DbSession, owner: Owner):
     user = require_user(db, username)
-    # One join retrieves every conversation and the other person's status.
+    possible = set(db.scalars(allowed_peers(user.id)))
     other_id = case((Chat.created_by == user.id, Chat.invited_user), else_=Chat.created_by)
+    latest = (select(Message.id)
+              .where(((Message.sender == username) & (Message.receiver == User.username)) |
+                     ((Message.sender == User.username) & (Message.receiver == username)))
+              .order_by(Message.created_at.desc(), Message.id.desc())
+              .limit(1).correlate(User).scalar_subquery())
     rows = db.execute(
-        select(Chat.id, User.username, User.is_online)
+        select(Chat.id, User.username, Message.id, Message.content, Message.sender)
         .select_from(ChatMember)
         .join(Chat, Chat.id == ChatMember.chat_id)
         .join(User, User.id == other_id)
+        .outerjoin(Message, Message.id == latest)
         .where(ChatMember.user_id == user.id)
         .order_by(ChatMember.id)
     )
     return [
-        {"chat_id": chat_id, "other_user": name, "is_online": online}
-        for chat_id, name, online in rows
+        {"chat_id": cid, "other_user": name,
+         "is_online": name in possible and name in manager.active_connections,
+         "last_sender": sender, "last_message": (content or "")[:160], "last_message_id": mid or 0}
+        for cid, name, mid, content, sender in rows
     ]
 
 
@@ -506,6 +585,20 @@ class ConnectionManager:
             if not tabs:
                 del self.active_connections[username]
                 await run_in_threadpool(set_online, username, False)
+                notify = True
+            else:
+                notify = False
+        if notify:
+            await publish_presence(username)
+
+    async def send_presence(self, name, peer, online):
+        for tab in tuple(self.active_connections.get(name, ())):
+            if not getattr(tab.state, "presence", False):
+                continue
+            try:
+                await tab.send_json({"type":"presence", "name":peer, "online":online})
+            except (WebSocketDisconnect, OSError, RuntimeError):
+                await self.disconnect(name, tab)
 
     async def send_to_user(self, username: str, message: dict):
         for tab in tuple(self.active_connections.get(username, ())):
@@ -531,9 +624,11 @@ async def websocket_endpoint(websocket: WebSocket, username: str):
         if not await run_in_threadpool(socket_owner, username, token):
             await websocket.close(code=4401)
             return
+        websocket.state.presence = hello.get("presence") is True
         if not await manager.connect(username, websocket):
             return
         await websocket.send_json({"type":"ready"})
+        await publish_presence(username)
         while True:
             event = await websocket.receive()
             if event["type"] == "websocket.disconnect":

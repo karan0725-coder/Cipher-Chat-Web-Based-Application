@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="CipherChat secure private chat frontend">
   <title>CipherChat — Secure Conversations</title>
-  <link rel="stylesheet" href="style.css?v=21473dc0bfb8">
+  <link rel="stylesheet" href="style.css?v=a5a4447ec450">
 </head>
 <body>
 
@@ -295,7 +295,7 @@
             <div id="conversationContent" class="hidden">
               <div class="dashboard-chat-head">
                 <button class="icon-btn mobile-back" type="button">←</button>
-                <div class="avatar green">💬</div>
+                <div id="chatAvatar" class="avatar green" aria-hidden="true"></div>
                 <div class="chat-person">
                   <b id="activePerson"></b>
                   <small>● Secure conversation</small>
@@ -415,12 +415,13 @@
               <div class="settings-group">
                 <h2>Notifications</h2>
                 <div class="setting-row">
-                  <div class="setting-icon">♧</div><div><b>Message Notifications</b><small>Receive alerts for new messages</small></div>
-                  <button class="switch active" type="button"><span></span></button>
+                  <div class="setting-icon">♧</div><div><b>Message Notifications</b><small>Show a popup for messages from other chats</small></div>
+                  <button class="switch active" id="messageAlerts" type="button" role="switch" aria-checked="true" aria-label="Message notifications"><span></span></button>
                 </div>
                 <div class="setting-row">
-                  <div class="setting-icon">🔊</div><div><b>Message Sound</b><small>Play a sound for incoming messages</small></div>
-                  <button class="switch active" type="button"><span></span></button>
+                  <div class="setting-icon">🔊</div><div><b>Message Sound</b><small id="soundHint">Play a sound for incoming messages</small>
+                    <button id="testMessageSound" type="button">▷ Test sound</button></div>
+                  <button class="switch active" id="messageSound" type="button" role="switch" aria-checked="true" aria-label="Message sound"><span></span></button>
                 </div>
               </div>
               <div class="settings-group">
@@ -566,8 +567,10 @@
       <input type="range" id="photoZoom" min="1" max="4" step="0.01" value="1">
       <p>Drag the photo to adjust its position.</p>
     </div>
-    <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-    <button type="button" class="btn btn-outline" id="choosePhoto" autofocus>Choose photo</button>
+    <label id="photoPicker" class="btn btn-outline">
+      <span id="choosePhoto">Choose photo</span>
+      <input id="photoFile" type="file" accept="image/*" aria-label="Choose profile photo">
+    </label>
     <button type="button" id="removePhoto" hidden>Remove photo</button>
     <p id="photoStatus" role="status"></p>
     <div class="edit-buttons">
@@ -612,6 +615,6 @@
     <button data-app-page="profile">◎<small>Profile</small></button>
     <button data-app-page="settings">⚙<small>Settings</small></button>
   </nav>
-  <script src="script.js?v=3f6e4eaaf1bf"></script>
+  <script src="script.js?v=7269ab682cc1"></script>
 </body>
 </html>

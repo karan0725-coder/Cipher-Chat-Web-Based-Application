@@ -70,7 +70,7 @@ function connectWebSocket() {
     );
     socket = connection;
     connection.onopen = () => {
-        if (socket === connection) connection.send(JSON.stringify({token:sessionStorage.getItem("cipherchat-token")}));
+        if (socket === connection) connection.send(JSON.stringify({presence:true, token:sessionStorage.getItem("cipherchat-token")}));
     };
 
     connection.onmessage = event => {
@@ -81,21 +81,34 @@ function connectWebSocket() {
         } catch {
             return;
         }
+        if (message?.type === "presence") {
+            presenceChanged(message.name, message.online);
+            return;
+        }
+        if (message?.type === "ready") {
+            livePresence.clear();
+            recentPreviews.clear();
+            chatsRequest = null;
+            loadUsers();
+        }
         if (message?.type === "rename") return handleRename(message.old, message.new);
-        if (message?.type === "ready") return;
+        if (message?.type === "ready" || message?.type === "refresh_photos") return refreshChatPhotos();
         if (message?.type === "unavailable") return toast("Message not sent. Chat unavailable.");
         if (!message || typeof message.sender !== "string" ||
             typeof message.content !== "string") return;
         if (message.sender === currentUsername) {
+            previewChanged(message.receiver, message);
             if (message.receiver === selectedUsername) appendLiveMessage(message);
             return;
         }
         if (message.receiver && message.receiver !== currentUsername) return;
+        previewChanged(message.sender, message);
         const viewingChat = message.sender === selectedUsername &&
             !dashboardPage.classList.contains("hidden");
         if (viewingChat) appendLiveMessage(message);
+        messagePing();
         addNotification(message);
-        if (!viewingChat) showMessagePopup(message);
+        if (alerts.popup && (!viewingChat || document.hidden)) showMessagePopup(message);
     };
     connection.onclose = event => {
         if (socket !== connection) return;
@@ -301,7 +314,7 @@ document.getElementById("deleteAllNotificationsBtn")?.addEventListener("click", 
 // Both views use the same list of accessible chats. Share only a pending request.
 function getChats() {
     if (chatsRequest) return chatsRequest;
-    const request = fetch(API_URL + "/chats/" + encodeURIComponent(currentUsername))
+    const request = fetch(API_URL + "/chats/" + encodeURIComponent(currentUsername), {headers:authHeaders(), cache:"no-store"})
         .then(response => {
             if (!response.ok) throw new Error("Failed to load chats");
             return response.json();
@@ -313,6 +326,108 @@ function getChats() {
     return request;
 }
 
+let chatPhotos = new Map();
+let photoRequest = 0;
+
+function showChatPhoto(node, name) {
+    drawAvatar(node, chatPhotos.get(name), name);
+}
+
+function paintChatPhotos() {
+    for (const button of chatList.querySelectorAll(".dash-conversation")) {
+        showChatPhoto(button.querySelector(".avatar"), button.dataset.name);
+    }
+    if (selectedUsername) showChatPhoto(document.getElementById("chatAvatar"), selectedUsername);
+}
+
+async function refreshChatPhotos() {
+    if (!currentUsername) return;
+    const version = ++photoRequest;
+    const account = currentUsername;
+    try {
+        const response = await fetch(API_URL + "/chat-photos/" + encodeURIComponent(account), {
+            headers:authHeaders(), cache:"no-store"
+        });
+        if (!response.ok) throw new Error();
+        const photos = await response.json();
+        if (version !== photoRequest || account !== currentUsername) return;
+        chatPhotos = new Map(Object.entries(photos).filter(([,url]) => typeof url === "string"));
+    } catch {
+        if (version !== photoRequest || account !== currentUsername) return;
+        chatPhotos.clear();
+    }
+    paintChatPhotos();
+}
+
+const recentPreviews = new Map();
+const livePresence = new Map();
+
+function previewText(content) {
+    return (content || "").replace(/\s+/gu, " ").trim() || "No messages yet";
+}
+function setPresence(button, online) {
+    const node = button.querySelector(".chat-portrait");
+    if (!node) return;
+    node.classList.toggle("online", !!online);
+    const label = online ? "Online" : "Offline";
+    node.setAttribute("title", label);
+    node.setAttribute("aria-label", label);
+}
+function presenceChanged(name, online) {
+    livePresence.set(name, online);
+    for (const button of chatList.querySelectorAll(".dash-conversation")) {
+        if (button.dataset.name === name) setPresence(button, online);
+    }
+}
+function readKey(button) {
+    return "cipherchat-seen-" + JSON.stringify([currentUsername, button.dataset.chatId || button.dataset.name]);
+}
+function markChatSeen(button) {
+    button.classList.remove("unread-preview");
+    const id = Number(button.dataset.latest || 0);
+    try {
+        const key = readKey(button);
+        if (id >= Number(localStorage.getItem(key))) localStorage.setItem(key, String(id));
+    } catch {}
+}
+function applyPreview(button, latest, live) {
+    const id = latest.id;
+    button.dataset.latest = String(id);
+    button.querySelector("small").textContent = latest.snippet;
+    const viewing = selectedUsername === button.dataset.name && !document.hidden &&
+        !dashboardPage.classList.contains("hidden");
+    let read = null;
+    try { read = localStorage.getItem(readKey(button)); } catch {}
+    if (live && read === null) {
+        try { localStorage.setItem(readKey(button), "0"); } catch {}
+    }
+    if (viewing || latest.sender === currentUsername || (!live && read === null)) {
+        markChatSeen(button);
+    } else {
+        button.classList.toggle("unread-preview", Boolean(latest.sender && (id > Number(read) || (!id && live))));
+    }
+}
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !currentUsername || dashboardPage.classList.contains("hidden")) return;
+    for (const row of chatList.querySelectorAll(".dash-conversation")) {
+        if (row.dataset.name === selectedUsername) markChatSeen(row);
+    }
+});
+function previewChanged(name, message) {
+    if (!name) return;
+    const latest = {snippet:previewText(message.content), id:Number(message.id) || 0, sender:message.sender};
+    if (latest.id && recentPreviews.get(name)?.id > latest.id) return;
+    for (const button of chatList.querySelectorAll(".dash-conversation")) {
+        if (button.dataset.name !== name) continue;
+        if (latest.id && Number(button.dataset.latest) > latest.id) return;
+        recentPreviews.set(name, latest);
+        applyPreview(button, latest, true);
+        if (button !== chatList.firstElementChild) chatList.prepend(button);
+        return;
+    }
+    recentPreviews.set(name, latest);
+    if (!chatsRequest) loadUsers();
+}
 function makePersonButton(user, isContact) {
     const button = document.createElement("button");
     button.type = "button";
@@ -321,14 +436,31 @@ function makePersonButton(user, isContact) {
 
     const avatar = document.createElement("div");
     avatar.className = "avatar green";
-    avatar.textContent = user.username.charAt(0).toUpperCase();
+    if (isContact) avatar.textContent = user.username.charAt(0).toUpperCase();
+    else showChatPhoto(avatar, user.username);
     const info = document.createElement("div");
     const name = document.createElement("b");
     name.textContent = user.username;
     const status = document.createElement("small");
-    status.textContent = (isContact ? "" : "● ") + (user.is_online ? "Online" : "Offline");
     info.append(name, status);
-    button.append(avatar, info);
+    if (isContact) {
+        status.textContent = user.is_online ? "Online" : "Offline";
+        button.append(avatar, info);
+    } else {
+        const portrait = document.createElement("span");
+        portrait.className = "chat-portrait";
+        portrait.setAttribute("role","img");
+        portrait.appendChild(avatar);
+        button.append(portrait, info);
+        setPresence(button, livePresence.get(user.username) ?? user.is_online);
+        button.dataset.chatId = user.chat_id ? String(user.chat_id) : "";
+        const recent = recentPreviews.get(user.username);
+        const savedId = Number(user.last_message_id || 0);
+        if (recent && recent.id >= savedId) applyPreview(button, recent, true);
+        else applyPreview(button, {
+            id:savedId, sender:user.last_sender, snippet:previewText(user.last_message)
+        }, false);
+    }
     if (isContact && user.is_online) {
         const dot = document.createElement("i");
         dot.className = "online-dot";
@@ -377,9 +509,11 @@ async function loadUsers() {
             return;
         }
 
-        for (const chat of chats) {
+        const latestId = row => Math.max(row.last_message_id || 0, recentPreviews.get(row.other_user)?.id || 0);
+        for (const chat of [...chats].sort((a,b) => latestId(b) - latestId(a))) {
             const button = makePersonButton({
-                username: chat.other_user, is_online: chat.is_online
+                username: chat.other_user, is_online: chat.is_online,
+                chat_id: chat.chat_id, last_sender: chat.last_sender, last_message: chat.last_message, last_message_id: chat.last_message_id
             }, false);
             button.classList.toggle("active", chat.other_user === selectedUsername);
             list.appendChild(button);
@@ -721,6 +855,7 @@ function resetConversation() {
     document.getElementById("chatWelcome").classList.remove("hidden");
     document.querySelectorAll(".dash-conversation.active").forEach(item => item.classList.remove("active"));
     messageArea.replaceChildren();
+    document.getElementById("chatAvatar").replaceChildren();
     document.getElementById("activePerson").textContent = "";
 }
 
@@ -729,9 +864,11 @@ function openConversation(username, button) {
     resetConversation();
     button.classList.add("active");
     selectedUsername = username;
+    markChatSeen(button);
     document.getElementById("chatWelcome").classList.add("hidden");
     document.getElementById("conversationContent").classList.remove("hidden");
     document.getElementById("activePerson").textContent = username;
+    showChatPhoto(document.getElementById("chatAvatar"),username);
     // CSS applies the single-panel layout only at mobile and tablet widths.
     document.querySelector(".dashboard-content").classList.add("mobile-chat-open");
     loadMessageHistory(username);
@@ -962,11 +1099,14 @@ function showProfile(user) {
 }
 
 function handleRename(oldName, newName) {
+    recentPreviews.delete(oldName);
+    livePresence.delete(oldName);
     if (!currentUsername || oldName === newName) return;
     if (oldName === currentUsername) {
         const oldKey = notificationKey();
         const previous = getSavedNotifications();
         currentUsername = newName;
+        persistAlerts();
         sessionStorage.setItem("cipherchat-username", newName);
         try {
             if (localStorage.getItem(oldKey) !== null) {
@@ -998,6 +1138,7 @@ function handleRename(oldName, newName) {
         }
     }
     chatsRequest = null;
+    refreshChatPhotos();
     renderNotifications();
     loadUsers();
     if (!document.getElementById("contactsPage").classList.contains("hidden")) loadContacts();
@@ -1087,6 +1228,7 @@ const photoEditor = (() => {
     function reset() {
         revision++;
         image = drag = null;
+        choose.textContent = "Choose photo";
         picker.value = "";
         mode = "";
         status.textContent = "";
@@ -1099,7 +1241,7 @@ const photoEditor = (() => {
     }
     function pending(value) {
         busy = value;
-        for (const btn of [choose,remove,zoom,byId("photoClose"),byId("photoCancel")]) btn.disabled = value;
+        for (const btn of [picker,remove,zoom,byId("photoClose"),byId("photoCancel")]) btn.disabled = value;
         save.disabled = value || !mode;
         save.textContent = value ? "Saving…" : mode === "remove" ? "Confirm removal" : "Save photo";
     }
@@ -1128,42 +1270,82 @@ const photoEditor = (() => {
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(image,128-w/2+x,128-h/2+y,w,h);
     }
-    choose.addEventListener("click", () => picker.click());
-    picker.addEventListener("change", async () => {
-        const file = picker.files[0];
-        if (!file || busy) return;
-        picker.value = "";
-        const ticket = ++revision;
-        if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 15*1024*1024) {
-            status.textContent = "Choose a JPG, PNG or WebP image up to 15 MB.";
-            return;
-        }
-        const src = URL.createObjectURL(file);
-        status.textContent = "Preparing preview…";
-        save.disabled = true;
-        try {
+    function readData(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reader.onabort = () => reject(new Error("File unavailable"));
+            reader.readAsDataURL(file);
+        });
+    }
+    function readImage(url) {
+        return new Promise((resolve, reject) => {
             const next = new Image();
-            next.src = src;
-            await next.decode();
-            if (ticket !== revision || !dialog.open) return;
-            if (!next.naturalWidth || !next.naturalHeight) throw new Error();
+            const timeout = setTimeout(() => finish(false), 15000);
+            function finish(ok) {
+                clearTimeout(timeout);
+                next.onload = next.onerror = null;
+                if (ok && next.naturalWidth && next.naturalHeight) resolve(next);
+                else reject(new Error("Image unavailable"));
+            }
+            next.onload = () => finish(true);
+            next.onerror = () => finish(false);
+            next.src = url;
+        });
+    }
+    async function previewSelection() {
+        const file = picker.files?.[0];
+        if (!file || busy || !dialog.open) return;
+        const ticket = ++revision;
+        const valid = () => ticket === revision && dialog.open;
+        let src;
+        save.disabled = true;
+        mode = "";
+        choose.textContent = "Choose another";
+        status.textContent = "Preparing preview…";
+        dialog.scrollTop = 0;
+        try {
+            if (file.size > 25*1024*1024 || !file.size ||
+                /svg|video|audio/i.test(file.type) || /\.svgz?$/i.test(file.name || "")) {
+                status.textContent = "Select a photo up to 25 MB. Try a JPG or PNG.";
+                return;
+            }
+            let next;
+            try {
+                src = URL.createObjectURL(file);
+                next = await readImage(src);
+            } catch {
+                if (!valid()) return;
+                next = await readImage(await readData(file));
+            }
+            if (!valid()) return;
             image = next;
             x = y = 0;
             zoom.value = "1";
-            paint();
             current.hidden = true;
             canvas.hidden = byId("photoAdjust").hidden = false;
+            paint();
             remove.hidden = !savedProfile.profile_picture;
-            status.textContent = "";
             mode = "save";
-            pending(false);
+            status.textContent = "Preview ready. Tap Save photo.";
         } catch {
-            if (ticket === revision) {
-                status.textContent = "Cannot read this image. Try another file.";
+            if (valid()) status.textContent = "Could not open this photo. Try a JPG, PNG or a screenshot from Photos.";
+        } finally {
+            if (valid()) {
+                picker.value = "";
+                if (!mode) {
+                    image = null;
+                    current.hidden = false;
+                    canvas.hidden = byId("photoAdjust").hidden = true;
+                    drawAvatar(current, savedProfile.profile_picture, currentUsername);
+                    remove.hidden = !savedProfile.profile_picture;
+                }
                 pending(false);
             }
-        } finally { URL.revokeObjectURL(src); }
-    });
+            if (src) URL.revokeObjectURL(src);
+        }
+    }
+    picker.addEventListener("change", previewSelection);
     zoom.addEventListener("input", paint);
     canvas.addEventListener("pointerdown", e => {
         if (busy || !image) return;
@@ -1227,8 +1409,100 @@ const photoEditor = (() => {
     return { close };
 })();
 
-document.querySelectorAll(".switch:not(#settingsTheme)").forEach(sw => {
-    sw.addEventListener("click", () => sw.classList.toggle("active"));
+// Message alerts are independent of the saved notification history.
+const popupSwitch = document.getElementById("messageAlerts");
+const soundSwitch = document.getElementById("messageSound");
+const testButton = document.getElementById("testMessageSound");
+const soundHint = document.getElementById("soundHint");
+let audioContext = null;
+let alerts = {popup:true, sound:true};
+
+function alertKey(username) {
+    return "cipherchat-alerts-" + username;
+}
+function showAlertSettings() {
+    for (const [btn, on] of [[popupSwitch,alerts.popup],[soundSwitch,alerts.sound]]) {
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-checked", String(on));
+    }
+    if (!alerts.popup) {
+        clearTimeout(messagePopupTimer);
+        document.getElementById("messagePopup")?.remove();
+    }
+    testButton.disabled = !alerts.sound;
+    soundHint.textContent = alerts.sound ? "Play a sound for incoming messages" : "Message sound is off";
+}
+function loadAlertSettings() {
+    let prefs;
+    try { prefs = JSON.parse(localStorage.getItem(alertKey(currentUsername))); } catch {}
+    alerts = {popup:prefs?.popup !== false, sound:prefs?.sound !== false};
+    showAlertSettings();
+}
+function persistAlerts() {
+    try { localStorage.setItem(alertKey(currentUsername),JSON.stringify(alerts)); }
+    catch { toast("Settings could not be saved on this device."); }
+}
+function startAudio() {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return null;
+    try {
+        if (!audioContext || audioContext.state === "closed") audioContext = new Audio();
+        if (audioContext.state !== "running") audioContext.resume().catch(() => {});
+        return audioContext;
+    } catch { return null; }
+}
+function unlockAudio() {
+    if (currentUsername && alerts.sound && audioContext?.state !== "running") startAudio();
+}
+for (const event of ["touchend","pointerup","keydown","click"]) {
+    document.addEventListener(event, unlockAudio, true);
+}
+// A short synthesized notification ping. No external files or network requests.
+async function messagePing(test = false) {
+    if (!currentUsername || !alerts.sound) return;
+    const version = sessionVersion;
+    try {
+        const ctx = test ? startAudio() : audioContext;
+        if (ctx && ctx.state !== "running") {
+            await Promise.race([ctx.resume(),new Promise(resolve => setTimeout(resolve,450))]);
+        }
+        if (version !== sessionVersion || !alerts.sound) return;
+        if (!ctx || ctx.state !== "running") throw new Error();
+        const now = ctx.currentTime;
+        const tone = ctx.createOscillator();
+        const volume = ctx.createGain();
+        tone.type = "sine";
+        tone.frequency.setValueAtTime(880,now);
+        tone.frequency.exponentialRampToValueAtTime(1180,now+0.055);
+        volume.gain.setValueAtTime(0.0001,now);
+        volume.gain.exponentialRampToValueAtTime(0.21,now+0.012);
+        volume.gain.exponentialRampToValueAtTime(0.0001,now+0.36);
+        tone.connect(volume);
+        volume.connect(ctx.destination);
+        tone.onended = () => { tone.disconnect(); volume.disconnect(); };
+        tone.start(now);
+        tone.stop(now+0.38);
+        soundHint.textContent = "Play a sound for incoming messages";
+    } catch {
+        if (version !== sessionVersion) return;
+        soundHint.textContent = "Tap Test sound to enable audio on this device.";
+        if (test) toast("Audio unavailable. Check browser sound permissions.");
+    }
+}
+popupSwitch.addEventListener("click", () => {
+    alerts.popup = !alerts.popup;
+    persistAlerts();
+    showAlertSettings();
+});
+soundSwitch.addEventListener("click", () => {
+    alerts.sound = !alerts.sound;
+    persistAlerts();
+    showAlertSettings();
+    if (alerts.sound) messagePing(true);
+});
+testButton.addEventListener("click", () => messagePing(true));
+window.addEventListener("storage", event => {
+    if (currentUsername && event.key === alertKey(currentUsername)) loadAlertSettings();
 });
 
 document.getElementById("addContactBtn").addEventListener("click", async () => {
@@ -1258,12 +1532,14 @@ function updateBottomNavVisibility() {
 function startSession(username, page = "dashboard") {
     sessionVersion++;
     currentUsername = username;
+    loadAlertSettings();
     sessionStorage.setItem("cipherchat-username", currentUsername);
     updateBottomNavVisibility();
     updateUserUI(username);
     renderNotifications();
     showAppPage(appPages.includes(page) ? page : "dashboard");
     if (page !== "profile") loadProfilePage(true);
+    refreshChatPhotos();
     connectWebSocket();
     loadUsers();
 }
@@ -1271,6 +1547,7 @@ function startSession(username, page = "dashboard") {
 async function login(username, password, afterRegister = false) {
     const version = sessionVersion;
     const loginButton = document.getElementById("loginSubmit");
+    startAudio();
     loginButton.disabled = true;
     let result;
     try {
@@ -1329,6 +1606,14 @@ document.getElementById("registerForm").addEventListener("submit", async event =
 });
 
 function logout() {
+    recentPreviews.clear();
+    livePresence.clear();
+    if (audioContext) {
+        audioContext.close().catch(() => {});
+        audioContext = null;
+    }
+    photoRequest++;
+    chatPhotos.clear();
     photoEditor.close();
     document.getElementById("changePhoto").disabled = document.getElementById("avatarEdit").disabled = true;
     document.querySelector(".dash-user .avatar")?.replaceChildren();
