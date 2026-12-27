@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String
+from sqlalchemy import Boolean, LargeBinary, Column, DateTime, ForeignKey, Integer, String
 
 from database import Base
 
@@ -60,3 +60,30 @@ class Contact(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     contact_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime, default=utc_now)
+
+
+class ContactPreference(Base):
+    __tablename__ = "contact_preferences"
+    owner = Column(Integer, ForeignKey("users.id"), primary_key=True)
+    target = Column(Integer, ForeignKey("users.id"), primary_key=True)
+    hidden = Column(Boolean, nullable=False, default=False)
+    blocked = Column(Boolean, nullable=False, default=False)
+
+
+class LoginSession(Base):
+    __tablename__ = "login_sessions"
+    digest = Column(String(64), primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    expires = Column(Integer, nullable=False)
+
+
+class PreviousUsername(Base):
+    __tablename__ = "previous_usernames"
+    name = Column(String(50), primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+
+
+class ProfilePhoto(Base):
+    __tablename__ = "profile_photos"
+    user_id = Column(Integer, ForeignKey("users.id"), primary_key=True)
+    png = Column(LargeBinary, nullable=False)

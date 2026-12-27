@@ -1,6 +1,20 @@
 """CipherChat's local FastAPI backend. Start with one Uvicorn worker."""
 
 import json
+import base64, struct, zlib
+from models import ProfilePhoto
+import re
+from fastapi import BackgroundTasks
+from pydantic import BaseModel
+from sqlalchemy import update, or_
+from models import PreviousUsername
+from hashlib import sha256
+from secrets import token_urlsafe
+from time import time
+from asyncio import wait_for
+from sqlalchemy import delete
+from fastapi import Header, Request
+from models import ContactPreference, LoginSession
 from asyncio import Lock as AsyncLock
 from threading import Lock
 from typing import Annotated
@@ -76,22 +90,26 @@ def get_users(db: DbSession):
     return [user_summary(user) for user in db.scalars(select(User))]
 
 
-@app.get("/profile/{username}")
-def get_profile(username: str, db: DbSession):
+def profile_data(username, db):
     user = require_user(db, username)
     return {
         **user_summary(user),
         "email": user.email,
         "phone": user.phone,
         "about": user.about,
-        "profile_picture": user.profile_picture,
+        "profile_picture": photo_url(db, user),
         "created_at": user.created_at.isoformat() if user.created_at else None,
     }
 
 
 @app.post("/register")
 def register(user_data: UserRegister, db: DbSession):
-    if find_user(db, user_data.username) is not None:
+    with pair_lock:
+        return register_locked(user_data, db)
+
+
+def register_locked(user_data, db):
+    if db.get(PreviousUsername, user_data.username) or find_user(db, user_data.username) is not None:
         raise HTTPException(status_code=400, detail="Username already exists")
     if db.scalar(select(User.id).where(User.email == user_data.email)) is not None:
         raise HTTPException(status_code=400, detail="Email already exists")
@@ -121,14 +139,188 @@ def login(user_data: UserLogin, db: DbSession):
     user = find_user(db, user_data.username)
     if user is None or not pwd_context.verify(user_data.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid username or password")
+    token = token_urlsafe(32)
+    db.execute(delete(LoginSession).where(LoginSession.expires <= int(time())))
+    db.add(LoginSession(digest=token_hash(token), user_id=user.id, expires=int(time()) + 7*86400))
     user.is_online = True
     db.commit()
-    return {"message": "Login successful", "username": user.username}
+    return {"message": "Login successful", "username": user.username, "token": token}
+
+
+def token_hash(token):
+    return sha256(token.encode()).hexdigest()
+
+
+def valid_session(db, username, token):
+    if not isinstance(token, str) or not token:
+        return False
+    session = db.get(LoginSession, token_hash(token))
+    if session is None or session.expires <= time():
+        return False
+    user = db.get(User, session.user_id)
+    return bool(user and user.username == username)
+
+
+def check_owner(username: str, db: DbSession, authorization: str = Header("")):
+    token = authorization.removeprefix("Bearer ")
+    if not valid_session(db, username, token):
+        raise HTTPException(401, "Please log in again.")
+    return token_hash(token)
+
+
+Owner = Annotated[str, Depends(check_owner)]
+
+
+def photo_url(db, user):
+    photo = db.get(ProfilePhoto, user.id)
+    if photo is None:
+        return None
+    return "data:image/png;base64," + base64.b64encode(photo.png).decode("ascii")
+
+
+def square_png(pixels):
+    # Only fixed-size RGBA pixels from the crop canvas enter the encoder.
+    # Original files, EXIF metadata and user-supplied file paths are never stored.
+    def chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data
+                + struct.pack(">I", zlib.crc32(kind + data)))
+    header = struct.pack(">IIBBBBB", 256, 256, 8, 6, 0, 0, 0)
+    rows = b"".join(b"\0" + pixels[i:i+1024] for i in range(0, len(pixels), 1024))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
+@app.put("/avatar/{username}")
+@app.delete("/avatar/{username}")
+async def change_photo(username: str, request: Request, db: DbSession, owner: Owner):
+    pixels = bytearray()
+    if request.method == "PUT":
+        async for part in request.stream():
+            if len(pixels) + len(part) > 256*256*4:
+                raise HTTPException(413, "Photo is too large")
+            pixels.extend(part)
+        if len(pixels) != 256*256*4:
+            raise HTTPException(400, "Invalid photo size")
+    user = require_user(db, username)
+    if pixels:
+        png = await run_in_threadpool(square_png, bytes(pixels))
+        db.merge(ProfilePhoto(user_id=user.id, png=png))
+    else:
+        db.execute(delete(ProfilePhoto).where(ProfilePhoto.user_id == user.id))
+    db.commit()
+    return {"profile_picture": photo_url(db, user)}
+
+
+class ProfileEdit(BaseModel):
+    username: str
+    email: str
+    phone: str
+    about: str
+
+
+@app.get("/profile/{username}")
+def get_profile(username: str, db: DbSession, owner: Owner):
+    return profile_data(username, db)
+
+
+async def notify_rename(names, old, new):
+    for person in names:
+        await manager.send_to_user(person, {"type": "rename", "old": old, "new": new})
+
+
+@app.put("/profile/{username}")
+def edit_profile(username: str, fields: ProfileEdit, db: DbSession, owner: Owner, tasks: BackgroundTasks):
+    name = fields.username.strip()
+    email = fields.email.strip().lower()
+    phone = fields.phone.strip()
+    about = fields.about.strip()
+    if name != username and (not re.fullmatch(r"[\w.-]{1,50}", name) or name in (".", "..")):
+        raise HTTPException(400, "Use 1–50 letters, numbers, dots, underscores or hyphens for your username.")
+    if len(email) > 100 or not re.fullmatch(r"[a-z0-9]+(?:\.[a-z0-9]+)*@gmail\.com", email):
+        raise HTTPException(400, "Enter a valid @gmail.com address.")
+    if len(about) > 500:
+        raise HTTPException(400, "Bio must be at most 500 characters.")
+    with pair_lock:
+        user = require_user(db, username)
+        if phone != str(user.phone or "") and not re.fullmatch("[6-9][0-9]{9}", phone):
+            raise HTTPException(400, "Enter a valid 10-digit mobile number.")
+        if db.scalar(select(User.id).where(User.email == email, User.id != user.id)):
+            raise HTTPException(409, "Email already exists.")
+        if name != username:
+            previous = db.get(PreviousUsername, name)
+            if find_user(db, name) or (previous and previous.user_id != user.id):
+                raise HTTPException(409, "Username already taken.")
+            if previous:
+                db.delete(previous)
+            db.add(PreviousUsername(name=username, user_id=user.id))
+            peers = set(db.scalars(select(User.username).where(or_(
+                User.id.in_(select(Chat.created_by).where(Chat.invited_user == user.id)),
+                User.id.in_(select(Chat.invited_user).where(Chat.created_by == user.id)),
+                User.id.in_(select(Contact.user_id).where(Contact.contact_id == user.id))
+            ))))
+            peers.add(username)
+            db.execute(update(Message).where(Message.sender == username).values(sender=name))
+            db.execute(update(Message).where(Message.receiver == username).values(receiver=name))
+            user.username = name
+            user.is_online = False
+        user.email, user.phone, user.about = email, phone or None, about
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            raise HTTPException(409, "Username or email already exists.") from None
+        if name != username:
+            tasks.add_task(notify_rename, peers, username, name)
+        return profile_data(name, db)
+
+
+@app.delete("/session/{username}")
+def end_session(username: str, db: DbSession, owner: Owner):
+    db.execute(delete(LoginSession).where(LoginSession.digest == owner))
+    db.commit()
+    return {"ok": True}
+
+
+def preference(db, owner_id, other_id):
+    pref = db.get(ContactPreference, (owner_id, other_id))
+    if pref is None:
+        pref = ContactPreference(owner=owner_id, target=other_id)
+        db.add(pref)
+    return pref
+
+
+def blocked(db, a, b):
+    return any(p and p.blocked for p in (
+        db.get(ContactPreference, (a,b)), db.get(ContactPreference, (b,a))
+    ))
+
+
+@app.get("/privacy/{username}")
+def privacy(username: str, db: DbSession, owner: Owner):
+    user = require_user(db, username)
+    rows = db.execute(select(ContactPreference, User.username)
+                      .join(User, User.id == ContactPreference.target)
+                      .where(ContactPreference.owner == user.id).order_by(User.username)).all()
+    return {"blocked": [name for pref,name in rows if pref.blocked],
+            "hidden": [name for pref,name in rows if pref.hidden]}
+
+
+@app.put("/blocks/{username}/{other_username}")
+@app.delete("/blocks/{username}/{other_username}")
+def set_block(username: str, other_username: str, request: Request, db: DbSession, owner: Owner):
+    with pair_lock:
+        user = require_user(db, username)
+        other = require_user(db, other_username)
+        if user.id == other.id:
+            raise HTTPException(400, "Cannot block yourself")
+        preference(db, user.id, other.id).blocked = request.method == "PUT"
+        db.commit()
+    return {"ok": True}
 
 
 # Saved contacts are independent of the user's chat memberships.
 @app.get("/contacts/{username}")
-def get_contacts(username: str, db: DbSession):
+def get_contacts(username: str, db: DbSession, owner: Owner):
     user = require_user(db, username)
     contacts = (
         select(User)
@@ -144,7 +336,7 @@ def find_contact(db: Session, user_id: int, contact_id: int) -> Contact | None:
 
 
 @app.post("/contacts")
-def add_contact(username: str, contact_username: str, db: DbSession):
+def add_contact(username: str, contact_username: str, db: DbSession, owner: Owner):
     user = require_user(db, username)
     other = require_user(db, contact_username, "Contact user not found")
     if user.id == other.id:
@@ -153,20 +345,19 @@ def add_contact(username: str, contact_username: str, db: DbSession):
     with pair_lock:
         if find_contact(db, user.id, other.id):
             raise HTTPException(status_code=400, detail="Contact already added")
+        preference(db, user.id, other.id).hidden = False
         db.add(Contact(user_id=user.id, contact_id=other.id))
         db.commit()
     return {"message": "Contact added successfully"}
 
 
 @app.delete("/contacts/{username}/{contact_username}")
-def remove_contact(username: str, contact_username: str, db: DbSession):
+def remove_contact(username: str, contact_username: str, db: DbSession, owner: Owner):
     user = require_user(db, username)
     other = require_user(db, contact_username)
     with pair_lock:
-        contact = find_contact(db, user.id, other.id)
-        if contact is None:
-            raise HTTPException(status_code=404, detail="Contact not found")
-        db.delete(contact)
+        db.execute(delete(Contact).filter_by(user_id=user.id, contact_id=other.id))
+        preference(db, user.id, other.id).hidden = True
         db.commit()
     return {"message": "Contact removed successfully"}
 
@@ -185,6 +376,8 @@ def find_chat(db: Session, first_id: int, second_id: int) -> Chat | None:
 def create_chat(creator_username: str, target_username: str, password: str, db: DbSession):
     creator = require_user(db, creator_username, "Creator user not found")
     target = require_user(db, target_username, "Target user not found")
+    if blocked(db, creator.id, target.id):
+        raise HTTPException(403, "Chat unavailable")
     if creator.id == target.id:
         raise HTTPException(status_code=400, detail="You cannot create a chat with yourself")
 
@@ -210,6 +403,8 @@ def create_chat(creator_username: str, target_username: str, password: str, db: 
 def join_chat(username: str, other_username: str, password: str, db: DbSession):
     user = require_user(db, username)
     other = require_user(db, other_username, "Other user not found")
+    if blocked(db, user.id, other.id):
+        raise HTTPException(403, "Chat unavailable")
     chat = find_chat(db, user.id, other.id)
     if chat is None:
         raise HTTPException(status_code=404, detail="Chat does not exist")
@@ -267,8 +462,18 @@ def set_online(username: str, online: bool) -> bool:
         return True
 
 
-def save_message(sender: str, receiver: str, content: str) -> dict:
-    with SessionLocal.begin() as db:
+def socket_owner(username, token):
+    with SessionLocal() as db:
+        return valid_session(db, username, token)
+
+
+def save_message(sender: str, receiver: str, content: str, token: str):
+    with pair_lock, SessionLocal.begin() as db:
+        if not valid_session(db, sender, token):
+            return {"type": "expired"}
+        first, second = find_user(db, sender), find_user(db, receiver)
+        if not second or blocked(db, first.id, second.id):
+            return {"type": "unavailable"}
         message = Message(sender=sender, receiver=receiver, content=content)
         db.add(message)
         db.flush()
@@ -290,7 +495,6 @@ class ConnectionManager:
                     await websocket.close(code=1008)
                     return False
             self.active_connections.setdefault(username, set()).add(websocket)
-            await websocket.accept()
             return True
 
     async def disconnect(self, username: str, websocket: WebSocket):
@@ -317,8 +521,19 @@ manager = ConnectionManager()
 @app.websocket("/ws/{username}")
 async def websocket_endpoint(websocket: WebSocket, username: str):
     try:
+        await websocket.accept()
+        try:
+            hello = await wait_for(websocket.receive_json(), timeout=10)
+        except (TimeoutError, ValueError, KeyError):
+            await websocket.close(code=1008)
+            return
+        token = hello.get("token") if isinstance(hello, dict) else None
+        if not await run_in_threadpool(socket_owner, username, token):
+            await websocket.close(code=4401)
+            return
         if not await manager.connect(username, websocket):
             return
+        await websocket.send_json({"type":"ready"})
         while True:
             event = await websocket.receive()
             if event["type"] == "websocket.disconnect":
@@ -338,8 +553,16 @@ async def websocket_endpoint(websocket: WebSocket, username: str):
             if not isinstance(content, str) or not content.strip():
                 continue
 
-            payload = await run_in_threadpool(save_message, username, receiver, content)
+            payload = await run_in_threadpool(save_message, username, receiver, content, token)
+            if payload.get("type") == "expired":
+                await websocket.close(code=4401)
+                return
+            if payload.get("type") == "unavailable":
+                await websocket.send_json(payload)
+                continue
             await manager.send_to_user(receiver, payload)
+            if receiver != username:
+                await manager.send_to_user(username, payload)
     except WebSocketDisconnect:
         pass
     finally:
