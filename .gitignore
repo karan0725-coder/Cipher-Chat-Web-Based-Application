@@ -1,14 +1,20 @@
+# Virtual environments
+.venv/
+.venv-win/
+venv/
+venv-win/
 
-*.bak*
-*.backup
-*-backup.css
-
+# Python cache
 __pycache__/
 *.pyc
-venv/
-.venv/
+
+# Database
 *.db
+*.sqlite
 *.sqlite3
+
+# Environment variables
 .env
-*.bak*
-*.backup
+
+# Dependencies
+node_modules/
